@@ -1,0 +1,701 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Clear Icons — Sync & Library</title>
+  <style>
+    :root {
+      --bg: #0a0a0a;
+      --surface: #111111;
+      --surface-hover: #171717;
+      --border: #1f1f1f;
+      --border-strong: #2e2e2e;
+      --text: #f5f5f5;
+      --text-muted: #8a8a8a;
+      --white: #ffffff;
+      --black: #0a0a0a;
+      --radius-sm: 6px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --radius-pill: 9999px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 12px;
+      line-height: 1.45;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 13px;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 1.5px solid var(--white);
+      display: grid;
+      place-items: center;
+    }
+
+    .brand-dot::after {
+      content: "";
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--white);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 4px;
+      background: var(--surface);
+      padding: 3px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--white);
+      color: var(--black);
+      font-weight: 600;
+    }
+
+    .content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .label {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .value {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-strong);
+      background: #141414;
+      font-size: 11px;
+      color: var(--text);
+    }
+
+    .pill-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #22c55e;
+    }
+
+    .pill-dot.warn { background: #f59e0b; }
+
+    /* Segmented Controls */
+    .seg {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: 1fr;
+      background: #0c0c0c;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .seg button {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 500;
+      padding: 5px 8px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .seg button:hover { color: var(--text); }
+
+    .seg button.active {
+      background: var(--white);
+      color: var(--black);
+      font-weight: 600;
+    }
+
+    select, input[type="text"] {
+      width: 100%;
+      background: #0c0c0c;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      color: var(--text);
+      font-size: 12px;
+      padding: 7px 10px;
+      outline: none;
+    }
+
+    select:focus, input[type="text"]:focus {
+      border-color: #525252;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .checkbox-row input {
+      accent-color: var(--white);
+      width: 14px;
+      height: 14px;
+      cursor: pointer;
+    }
+
+    /* Buttons */
+    .btn-primary {
+      width: 100%;
+      background: var(--white);
+      color: var(--black);
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 9px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+
+    .btn-primary:hover { opacity: 0.9; }
+    .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-secondary {
+      background: #141414;
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 7px 10px;
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-secondary:hover {
+      background: #1c1c1c;
+      border-color: #404040;
+    }
+
+    .btn-secondary:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-xs {
+      background: #141414;
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 4px 8px;
+      font-size: 10.5px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .btn-xs:hover { background: #1e1e1e; }
+
+    /* Progress */
+    .progress-wrap {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .progress-wrap.visible { display: flex; }
+
+    .progress-track {
+      height: 6px;
+      border-radius: var(--radius-pill);
+      background: #1f1f1f;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--white);
+      transition: width 0.15s ease;
+    }
+
+    .status-text {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* Browse Grid */
+    .browse-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .icon-tile {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 6px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      color: var(--text);
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+
+    .icon-tile:hover {
+      background: var(--surface-hover);
+      border-color: #3a3a3a;
+    }
+
+    .icon-tile span {
+      font-size: 10px;
+      color: var(--text-muted);
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <div class="brand">
+        <div class="brand-dot"></div>
+        <span>Clear Icons</span>
+      </div>
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="sync">Sync &amp; Build</button>
+        <button class="tab-btn" data-tab="browse">Browse</button>
+      </div>
+    </div>
+
+    <!-- TAB 1: SYNC & BUILD -->
+    <div id="tab-sync" class="content">
+      <!-- Source Card -->
+      <div class="card">
+        <div class="card-row">
+          <div>
+            <div class="label">Catalog Source</div>
+            <div id="source-label" class="value">450 icons · Bundled</div>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button id="btn-pull-github" class="btn-xs" title="Fetch latest icons.json from GitHub">Pull GitHub</button>
+            <button id="btn-pull-local" class="btn-xs" title="Fetch latest icons.json from localhost:5173">Pull Local</button>
+          </div>
+        </div>
+        <div class="card-row" style="padding-top:8px; border-top:1px solid var(--border);">
+          <div>
+            <div class="label">Figma Target</div>
+            <div id="scan-summary" class="value">Scanning document...</div>
+          </div>
+          <button id="btn-rescan" class="btn-xs">Rescan</button>
+        </div>
+        <div id="token-badge" class="pill" style="align-self:flex-start;">
+          <span class="pill-dot"></span>
+          <span>Checking color variable...</span>
+        </div>
+      </div>
+
+      <!-- Controls Card -->
+      <div class="card">
+        <div>
+          <div class="label" style="margin-bottom:5px;">Variant to Sync / Build</div>
+          <div class="seg" id="seg-variant">
+            <button data-val="stroke" class="active">Stroke</button>
+            <button data-val="fill">Fill</button>
+            <button data-val="both">Both</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="label" style="margin-bottom:5px;">Stroke Width</div>
+          <div class="seg" id="seg-stroke">
+            <button data-val="1">1px</button>
+            <button data-val="1.5" class="active">1.5px</button>
+            <button data-val="2">2px</button>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <div>
+            <div class="label" style="margin-bottom:5px;">Category</div>
+            <select id="select-category">
+              <option value="all">All Categories (450)</option>
+            </select>
+          </div>
+          <div>
+            <div class="label" style="margin-bottom:5px;">Target Page</div>
+            <select id="select-scope">
+              <option value="icons-page">Icons Page (Auto)</option>
+              <option value="current-page">Current Page</option>
+            </select>
+          </div>
+        </div>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="chk-bind-tokens" checked />
+          <span>Bind color to semantic variable (<code>colors/foreground/primary</code>)</span>
+        </label>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="chk-descriptions" checked />
+          <span>Sync searchable tags into component descriptions</span>
+        </label>
+      </div>
+
+      <!-- Actions -->
+      <div class="card">
+        <button id="btn-sync-build" class="btn-primary">Sync &amp; Build All (One Click)</button>
+        <div class="btn-row">
+          <button id="btn-sync-only" class="btn-secondary">Update Existing Only</button>
+          <button id="btn-build-missing" class="btn-secondary">Build Missing Only</button>
+        </div>
+
+        <div id="progress-wrap" class="progress-wrap">
+          <div class="progress-track">
+            <div id="progress-fill" class="progress-fill"></div>
+          </div>
+          <div id="status-text" class="status-text">Ready.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: BROWSE & INSERT -->
+    <div id="tab-browse" class="content hidden">
+      <input type="text" id="browse-search" placeholder="Search 450 icons (globe, eraser, back, arrow)..." />
+      <div class="btn-row">
+        <div class="seg" id="browse-variant">
+          <button data-val="stroke" class="active">Stroke</button>
+          <button data-val="fill">Fill</button>
+        </div>
+        <div class="seg" id="browse-size">
+          <button data-val="16">16</button>
+          <button data-val="20">20</button>
+          <button data-val="24" class="active">24</button>
+          <button data-val="32">32</button>
+        </div>
+      </div>
+      <div id="browse-count" class="label">Showing 450 icons · Click to insert on canvas</div>
+      <div id="browse-grid" class="browse-grid"></div>
+    </div>
+  </div>
+
+  <script>
+    const GITHUB_JSON_URL = 'https://raw.githubusercontent.com/rhaegal79/clear-icons/main/src/data/icons.json';
+    const LOCAL_JSON_URL = 'http://localhost:5173/src/data/icons.json';
+
+    let catalog = /*__BUNDLED_ICONS__*/[];
+    let state = {
+      variant: 'stroke',
+      strokeWidth: 1.5,
+      category: 'all',
+      targetScope: 'icons-page',
+      browseVariant: 'stroke',
+      browseSize: 24,
+      busy: false
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function post(msg) {
+      parent.postMessage({ pluginMessage: msg }, '*');
+    }
+
+    function populateCategories() {
+      const sel = $('select-category');
+      const map = new Map();
+      for (const ic of catalog) {
+        map.set(ic.category, { label: ic.categoryLabel, count: (map.get(ic.category)?.count || 0) + 1 });
+      }
+      sel.innerHTML = `<option value="all">All Categories (${catalog.length})</option>`;
+      for (const [slug, info] of map.entries()) {
+        const opt = document.createElement('option');
+        opt.value = slug;
+        opt.textContent = `${info.label} (${info.count})`;
+        sel.appendChild(opt);
+      }
+    }
+
+    function buildPreviewSvg(icon, variant, strokeWidth) {
+      const fm = icon.fillModel;
+      const isFill = variant === 'fill' && fm && fm.hasContainer && fm.fillShapes.length > 0;
+      if (!isFill) {
+        return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${strokeWidth}" stroke-linecap="round" stroke-linejoin="round">${icon.svgInner}</svg>`;
+      }
+      const maskId = `m-${icon.id}`;
+      const hasCutouts = (fm.cutoutStrokes?.length || 0) + (fm.cutoutFills?.length || 0) > 0;
+      const cutW = Math.max(1.75, strokeWidth + 0.25);
+      let defs = '';
+      if (hasCutouts) {
+        defs = `<defs><mask id="${maskId}"><rect width="24" height="24" fill="black"/><g fill="white" stroke="white" stroke-width="0.75" stroke-linecap="round" stroke-linejoin="round">${fm.fillShapes.join('')}</g>${
+          fm.cutoutStrokes?.length ? `<g fill="none" stroke="black" stroke-width="${cutW}" stroke-linecap="round" stroke-linejoin="round">${fm.cutoutStrokes.join('')}</g>` : ''
+        }${
+          fm.cutoutFills?.length ? `<g fill="black" stroke="none">${fm.cutoutFills.join('')}</g>` : ''
+        }</mask></defs>`;
+      }
+      const ext = fm.externalStrokes?.length
+        ? `<g fill="none" stroke="currentColor" stroke-width="${strokeWidth}" stroke-linecap="round" stroke-linejoin="round">${fm.externalStrokes.join('')}</g>`
+        : '';
+      return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none">${defs}<g fill="currentColor" stroke="currentColor" stroke-width="0.75" stroke-linecap="round" stroke-linejoin="round"${hasCutouts ? ` mask="url(#${maskId})"` : ''}>${fm.fillShapes.join('')}</g>${ext}</svg>`;
+    }
+
+    function renderBrowse() {
+      const q = $('browse-search').value.trim().toLowerCase();
+      const filtered = catalog.filter((ic) => {
+        if (!q) return true;
+        return (
+          ic.name.includes(q) ||
+          ic.label.toLowerCase().includes(q) ||
+          ic.categoryLabel.toLowerCase().includes(q) ||
+          (ic.tags && ic.tags.some((t) => t.toLowerCase().includes(q)))
+        );
+      });
+      $('browse-count').textContent = `Showing ${filtered.length} icons · Click to insert on canvas`;
+      const grid = $('browse-grid');
+      const slice = filtered.slice(0, 120);
+      grid.innerHTML = slice
+        .map(
+          (ic) =>
+            `<button class="icon-tile" data-id="${ic.id}" title="${ic.label} (${ic.categoryLabel})">${buildPreviewSvg(ic, state.browseVariant, state.strokeWidth)}<span>${ic.label}</span></button>`
+        )
+        .join('');
+    }
+
+    function bindSegmented(containerId, onChange) {
+      const el = $(containerId);
+      el.addEventListener('click', (e) => {
+        const btn = e.target.closest('button');
+        if (!btn) return;
+        el.querySelectorAll('button').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        onChange(btn.dataset.val);
+      });
+    }
+
+    // Tabs
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const tab = btn.dataset.tab;
+        $('tab-sync').classList.toggle('hidden', tab !== 'sync');
+        $('tab-browse').classList.toggle('hidden', tab !== 'browse');
+        if (tab === 'browse') renderBrowse();
+      });
+    });
+
+    bindSegmented('seg-variant', (val) => (state.variant = val));
+    bindSegmented('seg-stroke', (val) => (state.strokeWidth = parseFloat(val)));
+    bindSegmented('browse-variant', (val) => {
+      state.browseVariant = val;
+      renderBrowse();
+    });
+    bindSegmented('browse-size', (val) => (state.browseSize = parseInt(val, 10)));
+
+    $('select-category').addEventListener('change', (e) => (state.category = e.target.value));
+    $('select-scope').addEventListener('change', (e) => {
+      state.targetScope = e.target.value;
+      triggerScan();
+    });
+
+    $('browse-search').addEventListener('input', renderBrowse);
+    $('browse-grid').addEventListener('click', (e) => {
+      const tile = e.target.closest('.icon-tile');
+      if (!tile) return;
+      const icon = catalog.find((x) => x.id === tile.dataset.id);
+      if (!icon) return;
+      post({
+        type: 'INSERT_ICON',
+        icon,
+        variant: state.browseVariant,
+        strokeWidth: state.strokeWidth,
+        size: state.browseSize,
+        bindTokens: $('chk-bind-tokens').checked,
+        asComponent: true
+      });
+    });
+
+    async function pullCatalog(url, label) {
+      $('source-label').textContent = `Fetching ${label}...`;
+      try {
+        const res = await fetch(url + '?t=' + Date.now());
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        if (!Array.isArray(data) || data.length === 0) throw new Error('Invalid icons.json');
+        catalog = data;
+        populateCategories();
+        $('source-label').textContent = `${catalog.length} icons · ${label} Live`;
+        renderBrowse();
+      } catch (err) {
+        $('source-label').textContent = `${catalog.length} icons · Bundled (pull failed)`;
+      }
+    }
+
+    $('btn-pull-github').addEventListener('click', () => pullCatalog(GITHUB_JSON_URL, 'GitHub'));
+    $('btn-pull-local').addEventListener('click', () => pullCatalog(LOCAL_JSON_URL, 'Localhost'));
+    $('btn-rescan').addEventListener('click', triggerScan);
+
+    function setBusy(busy) {
+      state.busy = busy;
+      $('btn-sync-build').disabled = busy;
+      $('btn-sync-only').disabled = busy;
+      $('btn-build-missing').disabled = busy;
+    }
+
+    function runSync(type) {
+      if (state.busy) return;
+      const filteredIcons =
+        state.category === 'all'
+          ? catalog
+          : catalog.filter((ic) => ic.category === state.category);
+      setBusy(true);
+      $('progress-wrap').classList.add('visible');
+      $('progress-fill').style.width = '4%';
+      $('status-text').textContent = `Running on ${filteredIcons.length} icons...`;
+
+      post({
+        type,
+        icons: filteredIcons,
+        variant: state.variant,
+        strokeWidth: state.strokeWidth,
+        bindTokens: $('chk-bind-tokens').checked,
+        updateDescriptions: $('chk-descriptions').checked,
+        targetScope: state.targetScope
+      });
+    }
+
+    $('btn-sync-build').addEventListener('click', () => runSync('SYNC_AND_BUILD'));
+    $('btn-sync-only').addEventListener('click', () => runSync('SYNC_EXISTING'));
+    $('btn-build-missing').addEventListener('click', () => runSync('BUILD_MISSING'));
+
+    function triggerScan() {
+      post({
+        type: 'SCAN_DOCUMENT',
+        catalogNames: catalog.map((c) => c.name),
+        targetScope: state.targetScope
+      });
+    }
+
+    window.onmessage = (event) => {
+      const msg = event.data?.pluginMessage;
+      if (!msg) return;
+
+      if (msg.type === 'SCAN_RESULT') {
+        $('scan-summary').textContent = `${msg.pageName} · ${msg.outlineCount} outline · ${msg.filledCount} filled`;
+        const badge = $('token-badge');
+        if (msg.hasToken) {
+          badge.innerHTML = `<span class="pill-dot"></span><span>Token found: ${msg.tokenName}</span>`;
+        } else {
+          badge.innerHTML = `<span class="pill-dot warn"></span><span>No foreground variable (using #0A0A0A)</span>`;
+        }
+      } else if (msg.type === 'SYNC_PROGRESS') {
+        const pct = Math.max(4, Math.round((msg.processed / msg.total) * 100));
+        $('progress-fill').style.width = `${pct}%`;
+        $('status-text').textContent = `${msg.processed}/${msg.total} · ${msg.updatedCount} updated · ${msg.createdCount} created`;
+      } else if (msg.type === 'SYNC_DONE') {
+        setBusy(false);
+        $('progress-fill').style.width = '100%';
+        $('status-text').textContent = `Done on "${msg.pageName}" — ${msg.updatedCount} updated, ${msg.createdCount} created, ${msg.skippedCount} skipped.`;
+        triggerScan();
+      } else if (msg.type === 'ERROR') {
+        setBusy(false);
+        $('status-text').textContent = `Error: ${msg.message}`;
+      }
+    };
+
+    // Init
+    $('source-label').textContent = `${catalog.length} icons · Bundled`;
+    populateCategories();
+    triggerScan();
+  </script>
+</body>
+</html>

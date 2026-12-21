@@ -7,6 +7,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
+    "build:plugin": "node figma-plugin/build.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
