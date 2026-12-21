@@ -389,6 +389,78 @@
       white-space: nowrap;
     }
 
+    /* Live Sync Preview Card */
+    .preview-stage {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 16px 12px;
+      border-radius: 14px;
+      background: #0c0c0c;
+      border: 1px solid var(--border);
+      background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+      background-size: 12px 12px;
+    }
+
+    .preview-stage.light {
+      background-color: #f5f5f5;
+      background-image: radial-gradient(rgba(0, 0, 0, 0.08) 1px, transparent 1px);
+      border-color: #e5e5e5;
+    }
+
+    .preview-figma-card {
+      width: 124px;
+      padding: 16px 12px;
+      border-radius: 16px;
+      background: #141414;
+      border: 1px solid #262626;
+      color: #f5f5f5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+    }
+
+    .preview-stage.light .preview-figma-card {
+      background: #ffffff;
+      border-color: #e8e8e8;
+      color: #0a0a0a;
+    }
+
+    .preview-card-name {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: #a3a3a3;
+      text-align: center;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .preview-stage.light .preview-card-name {
+      color: #5c5c5c;
+    }
+
+    .preview-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .preview-path {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10.5px;
+      color: var(--text-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
     /* Corner Drag Resize Handle */
     .resize-handle {
       position: fixed;
@@ -499,6 +571,25 @@
           </label>
         </div>
 
+        <!-- Live Icon Preview Card -->
+        <div class="card sync-actions-card">
+          <div class="card-row">
+            <div>
+              <div class="label">Live Output Preview</div>
+              <div id="preview-subtitle" class="value">Globe · 1.5px · Stroke</div>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button id="btn-preview-theme" class="btn-xs" title="Toggle preview surface theme">Light</button>
+              <button id="btn-preview-next" class="btn-xs" title="Cycle sample icon">Next ↻</button>
+            </div>
+          </div>
+          <div id="preview-stage" class="preview-stage light"></div>
+          <div class="preview-meta-row">
+            <span id="preview-path" class="preview-path">icon/outline/navigation/globe</span>
+            <span class="label">24×24 · R16 card</span>
+          </div>
+        </div>
+
         <!-- Actions -->
         <div class="card sync-actions-card">
           <button id="btn-sync-build" class="btn-primary">Sync &amp; Build All (One Click)</button>
@@ -558,6 +649,8 @@
       targetScope: 'icons-page',
       browseVariant: 'stroke',
       browseSize: 24,
+      previewIdx: 0,
+      previewLight: true,
       busy: false
     };
 
@@ -588,13 +681,13 @@
       }
     }
 
-    function buildPreviewSvg(icon, variant, strokeWidth) {
+    function buildPreviewSvg(icon, variant, strokeWidth, size = 20) {
       const fm = icon.fillModel;
       const isFill = variant === 'fill' && fm && fm.hasContainer && fm.fillShapes.length > 0;
       if (!isFill) {
-        return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${strokeWidth}" stroke-linecap="round" stroke-linejoin="round">${icon.svgInner}</svg>`;
+        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${strokeWidth}" stroke-linecap="round" stroke-linejoin="round">${icon.svgInner}</svg>`;
       }
-      const maskId = `m-${icon.id}`;
+      const maskId = `m-${icon.id}-${size}-${variant}`;
       const hasCutouts = (fm.cutoutStrokes?.length || 0) + (fm.cutoutFills?.length || 0) > 0;
       const cutW = Math.max(1.75, strokeWidth + 0.25);
       let defs = '';
@@ -608,7 +701,36 @@
       const ext = fm.externalStrokes?.length
         ? `<g fill="none" stroke="currentColor" stroke-width="${strokeWidth}" stroke-linecap="round" stroke-linejoin="round">${fm.externalStrokes.join('')}</g>`
         : '';
-      return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none">${defs}<g fill="currentColor" stroke="currentColor" stroke-width="0.75" stroke-linecap="round" stroke-linejoin="round"${hasCutouts ? ` mask="url(#${maskId})"` : ''}>${fm.fillShapes.join('')}</g>${ext}</svg>`;
+      return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none">${defs}<g fill="currentColor" stroke="currentColor" stroke-width="0.75" stroke-linecap="round" stroke-linejoin="round"${hasCutouts ? ` mask="url(#${maskId})"` : ''}>${fm.fillShapes.join('')}</g>${ext}</svg>`;
+    }
+
+    function getPreviewPool() {
+      const pool = state.category === 'all'
+        ? catalog
+        : catalog.filter((ic) => ic.category === state.category);
+      return pool.length > 0 ? pool : catalog;
+    }
+
+    function renderSyncPreview() {
+      const pool = getPreviewPool();
+      if (!pool.length) return;
+      const icon = pool[state.previewIdx % pool.length];
+      const stage = $('preview-stage');
+      stage.classList.toggle('light', state.previewLight);
+      $('btn-preview-theme').textContent = state.previewLight ? 'Dark' : 'Light';
+
+      const modes = state.variant === 'both' ? ['stroke', 'fill'] : [state.variant];
+      stage.innerHTML = modes
+        .map((m) => {
+          const tag = state.variant === 'both' ? ` (${m === 'stroke' ? 'Outline' : 'Filled'})` : '';
+          return `<div class="preview-figma-card">${buildPreviewSvg(icon, m, state.strokeWidth, 24)}<div class="preview-card-name">${icon.label}${tag}</div></div>`;
+        })
+        .join('');
+
+      const variantLabel = state.variant === 'both' ? 'Outline + Filled' : state.variant === 'fill' ? 'Filled' : 'Outline';
+      $('preview-subtitle').textContent = `${icon.label} · ${state.strokeWidth}px · ${variantLabel}`;
+      const prefix = state.variant === 'both' ? '{outline|filled}' : state.variant === 'fill' ? 'filled' : 'outline';
+      $('preview-path').textContent = `icon/${prefix}/${icon.category}/${icon.name}`;
     }
 
     function renderBrowse() {
@@ -656,15 +778,33 @@
       });
     });
 
-    bindSegmented('seg-variant', (val) => (state.variant = val));
-    bindSegmented('seg-stroke', (val) => (state.strokeWidth = parseFloat(val)));
+    bindSegmented('seg-variant', (val) => {
+      state.variant = val;
+      renderSyncPreview();
+    });
+    bindSegmented('seg-stroke', (val) => {
+      state.strokeWidth = parseFloat(val);
+      renderSyncPreview();
+    });
     bindSegmented('browse-variant', (val) => {
       state.browseVariant = val;
       renderBrowse();
     });
     bindSegmented('browse-size', (val) => (state.browseSize = parseInt(val, 10)));
 
-    $('select-category').addEventListener('change', (e) => (state.category = e.target.value));
+    $('select-category').addEventListener('change', (e) => {
+      state.category = e.target.value;
+      state.previewIdx = 0;
+      renderSyncPreview();
+    });
+    $('btn-preview-next').addEventListener('click', () => {
+      state.previewIdx++;
+      renderSyncPreview();
+    });
+    $('btn-preview-theme').addEventListener('click', () => {
+      state.previewLight = !state.previewLight;
+      renderSyncPreview();
+    });
     $('select-scope').addEventListener('change', (e) => {
       state.targetScope = e.target.value;
       triggerScan();
@@ -799,6 +939,7 @@
     // Init
     $('source-label').textContent = `${catalog.length} icons · Bundled`;
     populateCategories();
+    renderSyncPreview();
     triggerScan();
   </script>
 </body>
