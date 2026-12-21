@@ -93,7 +93,7 @@ export function IconGrid() {
           <span className="hero-badge">
             {allIcons.length} icons · {categories.length} categories
           </span>
-          <h1 className="hero-title">Clear Icons</h1>
+          <h1 className="hero-title">Vi Icons</h1>
           <p className="hero-desc">
             {allIcons.length} icons in {categories.length} categories, drawn on a 24px grid with one consistent
             stroke. Copy or download any icon as SVG, or use them directly in Figma.

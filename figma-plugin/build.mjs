@@ -24,4 +24,4 @@ const safeJson = iconsJsonRaw.replace(/<\/script/gi, '<\\/script');
 const uiOutput = uiTemplate.replace('/*__BUNDLED_ICONS__*/[]', safeJson);
 
 fs.writeFileSync(path.join(distDir, 'ui.html'), uiOutput, 'utf8');
-console.log('Built Clear Icons Figma Plugin -> figma-plugin/dist/{code.js, ui.html}');
+console.log('Built Vi Icons Figma Plugin -> figma-plugin/dist/{code.js, ui.html}');

@@ -1,6 +1,6 @@
 {
-  "name": "Clear Icons — Sync & Library",
-  "id": "clear-icons-sync-plugin",
+  "name": "Vi Icons — Sync & Library",
+  "id": "vi-icons-sync-plugin",
   "api": "1.0.0",
   "main": "dist/code.js",
   "ui": "dist/ui.html",
@@ -17,6 +17,6 @@
     "devAllowedDomains": [
       "http://localhost:5173"
     ],
-    "reasoning": "Fetches the latest Clear Icons icons.json catalog from GitHub/localhost and loads the Satoshi typeface for the plugin UI."
+    "reasoning": "Fetches the latest Vi Icons icons.json catalog from GitHub/localhost and loads the Satoshi typeface for the plugin UI."
   }
 }

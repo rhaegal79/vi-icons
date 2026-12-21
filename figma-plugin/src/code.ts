@@ -436,8 +436,8 @@ function ensureBuildContainer(
 ): FrameNode {
   const title =
     variant === 'stroke'
-      ? 'Clear Icons — Outline'
-      : 'Clear Icons — Filled';
+      ? 'Vi Icons — Outline'
+      : 'Vi Icons — Filled';
   const existing = page.children.find(
     (n) => n.type === 'FRAME' && n.name === title
   ) as FrameNode | undefined;
@@ -771,7 +771,7 @@ async function handleSyncOrBuild(msg: SyncRequest): Promise<void> {
   });
 
   figma.notify(
-    `Clear Icons: ${updatedCount} updated, ${createdCount} created on "${page.name}"`
+    `Vi Icons: ${updatedCount} updated, ${createdCount} created on "${page.name}"`
   );
 }
 
@@ -817,6 +817,6 @@ figma.ui.onmessage = async (msg: PluginMessage) => {
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     figma.ui.postMessage({ type: 'ERROR', message });
-    figma.notify(`Clear Icons Error: ${message}`, { error: true });
+    figma.notify(`Vi Icons Error: ${message}`, { error: true });
   }
 };

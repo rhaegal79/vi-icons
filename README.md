@@ -1,4 +1,4 @@
-# Clear Icons
+# Vi Icons
 
 450 open-source, live stroke & masked-fill SVG icons across 14 categories — drawn on a `24×24 px` grid (`20×20 px` live area) with consistent `1.5 px` round strokes.
 
@@ -31,7 +31,7 @@ npm run build
 ## Repository Structure
 
 ```text
-clear-icons/
+vi-icons/
 ├── icons/                # All 450 standalone SVG files organized by category
 ├── public/icons/         # Static SVG assets served by the web app
 ├── src/

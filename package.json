@@ -1,8 +1,8 @@
 {
-  "name": "clear-icons",
+  "name": "vi-icons",
   "private": false,
   "version": "1.0.0",
-  "description": "450 open-source, live stroke & masked-fill SVG icons across 14 categories — Clear Icons.",
+  "description": "450 open-source, live stroke & masked-fill SVG icons across 14 categories — Vi Icons.",
   "type": "module",
   "scripts": {
     "dev": "vite",

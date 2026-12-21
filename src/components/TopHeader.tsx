@@ -20,7 +20,7 @@ export function TopHeader() {
               <circle cx="12" cy="12" r="8" />
             </svg>
           </span>
-          <span>Clear Icons</span>
+          <span>Vi Icons</span>
         </a>
 
         <nav className="header-nav" aria-label="Main navigation">

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Clear Icons — Pure Monochrome Layout (No Sidebar)
+   Vi Icons — Pure Monochrome Layout (No Sidebar)
    ========================================================================== */
 
 *,
@@ -628,7 +628,7 @@ input {
 }
 
 /* Razor-Sharp 60fps Native SVG Transitions (No Rasterized Transform Blur) */
-.clear-icon-svg {
+.vi-icon-svg {
   display: block;
   flex-shrink: 0;
   transition:
@@ -639,13 +639,13 @@ input {
     stroke 200ms ease;
 }
 
-.clear-icon-svg path,
-.clear-icon-svg circle,
-.clear-icon-svg rect,
-.clear-icon-svg line,
-.clear-icon-svg polyline,
-.clear-icon-svg polygon,
-.clear-icon-svg ellipse {
+.vi-icon-svg path,
+.vi-icon-svg circle,
+.vi-icon-svg rect,
+.vi-icon-svg line,
+.vi-icon-svg polyline,
+.vi-icon-svg polygon,
+.vi-icon-svg ellipse {
   transition:
     stroke-width 240ms cubic-bezier(0.22, 1, 0.36, 1),
     fill 200ms ease,
@@ -994,6 +994,6 @@ dialog.icon-modal::backdrop {
 }
 
 /* Smooth cross-fade between Stroke layer and SVG <mask> Fill cutout layer */
-.clear-icon-layer {
+.vi-icon-layer {
   transition: opacity 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
