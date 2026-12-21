@@ -13,10 +13,16 @@ interface CatalogIcon {
   name: string;
   label: string;
   category: string;
-  categoryLabel: string;
+  categoryTitle?: string;
+  categoryLabel?: string;
   tags: string[];
   svgInner: string;
   fillModel: FillModel;
+}
+
+function getCategoryTitle(icon: CatalogIcon): string {
+  const raw = icon.categoryTitle || icon.categoryLabel || icon.category || 'General';
+  return raw.charAt(0).toUpperCase() + raw.slice(1);
 }
 
 type VariantMode = 'stroke' | 'fill' | 'both';
@@ -357,9 +363,9 @@ function ensureBuildContainer(
 
 function ensureCategoryGrid(
   parent: FrameNode,
-  categoryLabel: string
+  categoryTitle: string
 ): FrameNode {
-  const name = categoryLabel;
+  const name = categoryTitle || 'General';
   const existing = parent.children.find(
     (n) => n.type === 'FRAME' && n.name === name
   ) as FrameNode | undefined;
@@ -438,11 +444,12 @@ async function handleSyncOrBuild(msg: SyncRequest): Promise<void> {
     let buildWrapper: FrameNode | null = null;
 
     for (const icon of msg.icons) {
+      const catTitle = getCategoryTitle(icon);
       const existing = findMatchingComponent(index, icon, variant);
       const description =
         icon.tags && icon.tags.length > 0
-          ? `${icon.label} (${icon.categoryLabel}) — Tags: ${icon.tags.join(', ')}`
-          : `${icon.label} (${icon.categoryLabel})`;
+          ? `${icon.label || icon.name} (${catTitle}) — Tags: ${icon.tags.join(', ')}`
+          : `${icon.label || icon.name} (${catTitle})`;
 
       if (existing) {
         if (msg.type === 'SYNC_EXISTING' || msg.type === 'SYNC_AND_BUILD') {
@@ -458,9 +465,9 @@ async function handleSyncOrBuild(msg: SyncRequest): Promise<void> {
         if (!buildWrapper) {
           buildWrapper = ensureBuildContainer(page, variant);
         }
-        const grid = ensureCategoryGrid(buildWrapper, icon.categoryLabel);
+        const grid = ensureCategoryGrid(buildWrapper, catTitle);
         const comp = figma.createComponent();
-        comp.name = `icon/${prefix}/${icon.category}/${icon.name}`;
+        comp.name = `icon/${prefix}/${icon.category || 'general'}/${icon.name}`;
         comp.resizeWithoutConstraints(24, 24);
         if (msg.updateDescriptions) {
           comp.description = description;
@@ -511,7 +518,7 @@ async function handleInsert(msg: InsertRequest): Promise<void> {
   node.name = `icon/${prefix}/${msg.icon.category}/${msg.icon.name}`;
   node.fills = [];
   if (node.type === 'COMPONENT' && msg.icon.tags?.length) {
-    node.description = `${msg.icon.label} (${msg.icon.categoryLabel}) — Tags: ${msg.icon.tags.join(', ')}`;
+    node.description = `${msg.icon.label || msg.icon.name} (${getCategoryTitle(msg.icon)}) — Tags: ${msg.icon.tags.join(', ')}`;
   }
 
   populateIconContainer(node, msg.icon, msg.variant, msg.strokeWidth, paint, msg.size);

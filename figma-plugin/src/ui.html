@@ -114,8 +114,8 @@
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 12px;
+      border-radius: 16px;
+      padding: 13px;
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -161,14 +161,14 @@
 
     .pill-dot.warn { background: #f59e0b; }
 
-    /* Segmented Controls */
+    /* Segmented Controls — Pill UI */
     .seg {
       display: grid;
       grid-auto-flow: column;
       grid-auto-columns: 1fr;
       background: #0c0c0c;
       border: 1px solid var(--border);
-      border-radius: var(--radius-md);
+      border-radius: var(--radius-pill);
       padding: 3px;
       gap: 3px;
     }
@@ -179,8 +179,8 @@
       color: var(--text-muted);
       font-size: 11px;
       font-weight: 500;
-      padding: 5px 8px;
-      border-radius: 5px;
+      padding: 5px 10px;
+      border-radius: var(--radius-pill);
       cursor: pointer;
       transition: all 0.15s ease;
     }
@@ -197,10 +197,10 @@
       width: 100%;
       background: #0c0c0c;
       border: 1px solid var(--border-strong);
-      border-radius: var(--radius-md);
+      border-radius: var(--radius-pill);
       color: var(--text);
       font-size: 12px;
-      padding: 7px 10px;
+      padding: 7px 14px;
       outline: none;
     }
 
@@ -225,14 +225,14 @@
       cursor: pointer;
     }
 
-    /* Buttons */
+    /* Buttons — Pill UI */
     .btn-primary {
       width: 100%;
       background: var(--white);
       color: var(--black);
       border: none;
-      border-radius: var(--radius-md);
-      padding: 9px 12px;
+      border-radius: var(--radius-pill);
+      padding: 10px 16px;
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
@@ -252,8 +252,8 @@
       background: #141414;
       color: var(--text);
       border: 1px solid var(--border-strong);
-      border-radius: var(--radius-md);
-      padding: 7px 10px;
+      border-radius: var(--radius-pill);
+      padding: 7px 14px;
       font-size: 11.5px;
       font-weight: 500;
       cursor: pointer;
@@ -271,8 +271,8 @@
       background: #141414;
       color: var(--text);
       border: 1px solid var(--border-strong);
-      border-radius: var(--radius-sm);
-      padding: 4px 8px;
+      border-radius: var(--radius-pill);
+      padding: 4px 11px;
       font-size: 10.5px;
       font-weight: 500;
       cursor: pointer;
@@ -317,7 +317,7 @@
     .icon-tile {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius-md);
+      border-radius: 14px;
       padding: 12px 6px 8px;
       display: flex;
       flex-direction: column;
@@ -490,11 +490,17 @@
       parent.postMessage({ pluginMessage: msg }, '*');
     }
 
+    function getCatLabel(ic) {
+      const raw = ic.categoryTitle || ic.categoryLabel || ic.category || 'General';
+      return raw.charAt(0).toUpperCase() + raw.slice(1);
+    }
+
     function populateCategories() {
       const sel = $('select-category');
       const map = new Map();
       for (const ic of catalog) {
-        map.set(ic.category, { label: ic.categoryLabel, count: (map.get(ic.category)?.count || 0) + 1 });
+        const label = getCatLabel(ic);
+        map.set(ic.category, { label, count: (map.get(ic.category)?.count || 0) + 1 });
       }
       sel.innerHTML = `<option value="all">All Categories (${catalog.length})</option>`;
       for (const [slug, info] of map.entries()) {
@@ -534,8 +540,8 @@
         if (!q) return true;
         return (
           ic.name.includes(q) ||
-          ic.label.toLowerCase().includes(q) ||
-          ic.categoryLabel.toLowerCase().includes(q) ||
+          (ic.label || '').toLowerCase().includes(q) ||
+          getCatLabel(ic).toLowerCase().includes(q) ||
           (ic.tags && ic.tags.some((t) => t.toLowerCase().includes(q)))
         );
       });
@@ -545,7 +551,7 @@
       grid.innerHTML = slice
         .map(
           (ic) =>
-            `<button class="icon-tile" data-id="${ic.id}" title="${ic.label} (${ic.categoryLabel})">${buildPreviewSvg(ic, state.browseVariant, state.strokeWidth)}<span>${ic.label}</span></button>`
+            `<button class="icon-tile" data-id="${ic.id}" title="${ic.label} (${getCatLabel(ic)})">${buildPreviewSvg(ic, state.browseVariant, state.strokeWidth)}<span>${ic.label}</span></button>`
         )
         .join('');
     }

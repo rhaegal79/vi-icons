@@ -66,7 +66,7 @@ input {
 .brand-mark {
   width: 28px;
   height: 28px;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-full);
   background: var(--bg-cta-primary);
   color: var(--text-cta-primary);
   display: inline-flex;
@@ -129,8 +129,8 @@ input {
   align-items: center;
   justify-content: center;
   height: 36px;
-  padding: 0 16px;
-  border-radius: var(--radius-sm);
+  padding: 0 18px;
+  border-radius: var(--radius-full);
   background: var(--bg-cta-primary);
   color: var(--text-cta-primary);
   text-decoration: none;
@@ -223,8 +223,8 @@ input {
   justify-content: center;
   gap: 8px;
   height: 44px;
-  padding: 0 18px;
-  border-radius: var(--radius-md);
+  padding: 0 22px;
+  border-radius: var(--radius-full);
   font-size: 14px;
   font-weight: 600;
   text-decoration: none;
@@ -357,8 +357,8 @@ input {
 .search-input {
   width: 100%;
   height: 40px;
-  padding: 0 38px 0 40px;
-  border-radius: var(--radius-md);
+  padding: 0 40px 0 42px;
+  border-radius: var(--radius-full);
   border: 1px solid var(--border-subtle);
   background: var(--bg-surface);
   color: var(--text-strong);
@@ -596,7 +596,7 @@ input {
   right: 8px;
   width: 26px;
   height: 26px;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-full);
   border: 1px solid var(--border-control);
   background: var(--bg-control);
   color: var(--text-secondary);
@@ -908,8 +908,8 @@ dialog.icon-modal::backdrop {
   justify-content: center;
   gap: 7px;
   height: 36px;
-  padding: 0 12px;
-  border-radius: var(--radius-sm);
+  padding: 0 14px;
+  border-radius: var(--radius-full);
   font-size: 12px;
   font-weight: 600;
   border: 1px solid transparent;
@@ -930,8 +930,8 @@ dialog.icon-modal::backdrop {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 8px 10px;
-  border-radius: var(--radius-sm);
+  padding: 8px 14px;
+  border-radius: var(--radius-full);
   border: 1px solid var(--border-control);
   background: var(--bg-surface);
   color: var(--text-strong);
@@ -949,8 +949,8 @@ dialog.icon-modal::backdrop {
   font-family: var(--font-mono);
   font-size: 10px;
   color: var(--text-muted);
-  padding: 2px 6px;
-  border-radius: 5px;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
   background: var(--bg-control);
   border: 1px solid var(--border-subtle);
 }
@@ -985,8 +985,8 @@ dialog.icon-modal::backdrop {
   align-items: center;
   gap: 8px;
   height: 36px;
-  padding: 0 11px;
-  border-radius: var(--radius-sm);
+  padding: 0 14px;
+  border-radius: var(--radius-full);
   border: 1px solid var(--border-control);
   background: var(--bg-surface);
   color: var(--text-secondary);
