@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <title>Clear Icons — Sync & Library</title>
+  <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap" />
   <style>
     :root {
       --bg: #0a0a0a;
@@ -14,28 +15,32 @@
       --text-muted: #8a8a8a;
       --white: #ffffff;
       --black: #0a0a0a;
-      --radius-sm: 6px;
-      --radius-md: 8px;
-      --radius-lg: 12px;
       --radius-pill: 9999px;
+      --font-sans: 'Satoshi', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-family: var(--font-sans);
       background: var(--bg);
       color: var(--text);
       font-size: 12px;
       line-height: 1.45;
-      overflow-x: hidden;
+      overflow: hidden;
       -webkit-font-smoothing: antialiased;
     }
 
+    button, select, input {
+      font-family: var(--font-sans);
+    }
+
     .app {
+      position: relative;
       display: flex;
       flex-direction: column;
       height: 100vh;
+      width: 100vw;
     }
 
     /* Header */
@@ -43,6 +48,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 10px;
       padding: 12px 16px;
       border-bottom: 1px solid var(--border);
       background: var(--bg);
@@ -53,9 +59,10 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      font-weight: 600;
-      font-size: 13px;
-      letter-spacing: -0.01em;
+      font-weight: 700;
+      font-size: 13.5px;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
     }
 
     .brand-dot {
@@ -65,6 +72,7 @@
       border: 1.5px solid var(--white);
       display: grid;
       place-items: center;
+      flex-shrink: 0;
     }
 
     .brand-dot::after {
@@ -77,7 +85,7 @@
 
     .tabs {
       display: flex;
-      gap: 4px;
+      gap: 3px;
       background: var(--surface);
       padding: 3px;
       border-radius: var(--radius-pill);
@@ -90,32 +98,49 @@
       color: var(--text-muted);
       font-size: 11px;
       font-weight: 500;
-      padding: 4px 10px;
+      padding: 5px 12px;
       border-radius: var(--radius-pill);
       cursor: pointer;
       transition: all 0.16s ease;
+      white-space: nowrap;
     }
 
     .tab-btn.active {
       background: var(--white);
       color: var(--black);
-      font-weight: 600;
+      font-weight: 700;
     }
 
     .content {
       flex: 1;
       overflow-y: auto;
-      padding: 14px 16px 18px;
+      padding: 14px 16px 24px;
       display: flex;
       flex-direction: column;
       gap: 12px;
     }
 
+    .sync-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 580px) {
+      .sync-layout {
+        grid-template-columns: 1fr 1fr;
+        align-items: start;
+      }
+      .sync-actions-card {
+        grid-column: 1 / -1;
+      }
+    }
+
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 13px;
+      border-radius: 18px;
+      padding: 14px;
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -125,6 +150,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
       gap: 8px;
     }
 
@@ -135,20 +161,22 @@
     }
 
     .value {
-      font-size: 12px;
-      font-weight: 600;
+      font-size: 12.5px;
+      font-weight: 700;
       color: var(--text);
+      letter-spacing: -0.01em;
     }
 
     .pill {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      padding: 3px 8px;
+      gap: 6px;
+      padding: 4px 10px;
       border-radius: var(--radius-pill);
       border: 1px solid var(--border-strong);
       background: #141414;
       font-size: 11px;
+      font-weight: 500;
       color: var(--text);
     }
 
@@ -157,6 +185,7 @@
       height: 6px;
       border-radius: 50%;
       background: #22c55e;
+      flex-shrink: 0;
     }
 
     .pill-dot.warn { background: #f59e0b; }
@@ -190,7 +219,7 @@
     .seg button.active {
       background: var(--white);
       color: var(--black);
-      font-weight: 600;
+      font-weight: 700;
     }
 
     select, input[type="text"] {
@@ -200,6 +229,7 @@
       border-radius: var(--radius-pill);
       color: var(--text);
       font-size: 12px;
+      font-weight: 500;
       padding: 7px 14px;
       outline: none;
     }
@@ -213,6 +243,7 @@
       align-items: center;
       gap: 8px;
       font-size: 11.5px;
+      font-weight: 500;
       color: var(--text);
       cursor: pointer;
       user-select: none;
@@ -223,6 +254,7 @@
       width: 14px;
       height: 14px;
       cursor: pointer;
+      flex-shrink: 0;
     }
 
     /* Buttons — Pill UI */
@@ -232,9 +264,10 @@
       color: var(--black);
       border: none;
       border-radius: var(--radius-pill);
-      padding: 10px 16px;
-      font-size: 12px;
-      font-weight: 600;
+      padding: 10px 18px;
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
       cursor: pointer;
       transition: opacity 0.15s ease;
     }
@@ -244,7 +277,7 @@
 
     .btn-row {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
       gap: 8px;
     }
 
@@ -253,7 +286,7 @@
       color: var(--text);
       border: 1px solid var(--border-strong);
       border-radius: var(--radius-pill);
-      padding: 7px 14px;
+      padding: 8px 14px;
       font-size: 11.5px;
       font-weight: 500;
       cursor: pointer;
@@ -307,10 +340,23 @@
       color: var(--text-muted);
     }
 
-    /* Browse Grid */
+    /* Responsive Browse Grid */
+    .browse-toolbar {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    @media (min-width: 560px) {
+      .browse-toolbar {
+        grid-template-columns: 1.4fr 1fr;
+        align-items: center;
+      }
+    }
+
     .browse-grid {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
       gap: 8px;
     }
 
@@ -335,12 +381,32 @@
 
     .icon-tile span {
       font-size: 10px;
+      font-weight: 500;
       color: var(--text-muted);
       max-width: 100%;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
+
+    /* Corner Drag Resize Handle */
+    .resize-handle {
+      position: fixed;
+      right: 2px;
+      bottom: 2px;
+      width: 18px;
+      height: 18px;
+      cursor: nwse-resize;
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-end;
+      padding: 3px;
+      color: #525252;
+      z-index: 50;
+      user-select: none;
+    }
+
+    .resize-handle:hover { color: var(--white); }
 
     .hidden { display: none !important; }
   </style>
@@ -360,112 +426,123 @@
 
     <!-- TAB 1: SYNC & BUILD -->
     <div id="tab-sync" class="content">
-      <!-- Source Card -->
-      <div class="card">
-        <div class="card-row">
+      <div class="sync-layout">
+        <!-- Source Card -->
+        <div class="card">
+          <div class="card-row">
+            <div>
+              <div class="label">Catalog Source</div>
+              <div id="source-label" class="value">450 icons · Bundled</div>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button id="btn-pull-github" class="btn-xs" title="Fetch latest icons.json from GitHub">Pull GitHub</button>
+              <button id="btn-pull-local" class="btn-xs" title="Fetch latest icons.json from localhost:5173">Pull Local</button>
+            </div>
+          </div>
+          <div class="card-row" style="padding-top:8px; border-top:1px solid var(--border);">
+            <div>
+              <div class="label">Figma Target</div>
+              <div id="scan-summary" class="value">Scanning document...</div>
+            </div>
+            <button id="btn-rescan" class="btn-xs">Rescan</button>
+          </div>
+          <div id="token-badge" class="pill" style="align-self:flex-start;">
+            <span class="pill-dot"></span>
+            <span>Checking color variable...</span>
+          </div>
+        </div>
+
+        <!-- Controls Card -->
+        <div class="card">
           <div>
-            <div class="label">Catalog Source</div>
-            <div id="source-label" class="value">450 icons · Bundled</div>
+            <div class="label" style="margin-bottom:5px;">Variant to Sync / Build</div>
+            <div class="seg" id="seg-variant">
+              <button data-val="stroke" class="active">Stroke</button>
+              <button data-val="fill">Fill</button>
+              <button data-val="both">Both</button>
+            </div>
           </div>
-          <div style="display:flex; gap:6px;">
-            <button id="btn-pull-github" class="btn-xs" title="Fetch latest icons.json from GitHub">Pull GitHub</button>
-            <button id="btn-pull-local" class="btn-xs" title="Fetch latest icons.json from localhost:5173">Pull Local</button>
-          </div>
-        </div>
-        <div class="card-row" style="padding-top:8px; border-top:1px solid var(--border);">
+
           <div>
-            <div class="label">Figma Target</div>
-            <div id="scan-summary" class="value">Scanning document...</div>
+            <div class="label" style="margin-bottom:5px;">Stroke Width</div>
+            <div class="seg" id="seg-stroke">
+              <button data-val="1">1px</button>
+              <button data-val="1.5" class="active">1.5px</button>
+              <button data-val="2">2px</button>
+            </div>
           </div>
-          <button id="btn-rescan" class="btn-xs">Rescan</button>
-        </div>
-        <div id="token-badge" class="pill" style="align-self:flex-start;">
-          <span class="pill-dot"></span>
-          <span>Checking color variable...</span>
-        </div>
-      </div>
 
-      <!-- Controls Card -->
-      <div class="card">
-        <div>
-          <div class="label" style="margin-bottom:5px;">Variant to Sync / Build</div>
-          <div class="seg" id="seg-variant">
-            <button data-val="stroke" class="active">Stroke</button>
-            <button data-val="fill">Fill</button>
-            <button data-val="both">Both</button>
+          <div class="btn-row">
+            <div>
+              <div class="label" style="margin-bottom:5px;">Category</div>
+              <select id="select-category">
+                <option value="all">All Categories (450)</option>
+              </select>
+            </div>
+            <div>
+              <div class="label" style="margin-bottom:5px;">Target Page</div>
+              <select id="select-scope">
+                <option value="icons-page">Icons Page (Auto)</option>
+                <option value="current-page">Current Page</option>
+              </select>
+            </div>
           </div>
-        </div>
 
-        <div>
-          <div class="label" style="margin-bottom:5px;">Stroke Width</div>
-          <div class="seg" id="seg-stroke">
-            <button data-val="1">1px</button>
-            <button data-val="1.5" class="active">1.5px</button>
-            <button data-val="2">2px</button>
-          </div>
-        </div>
+          <label class="checkbox-row">
+            <input type="checkbox" id="chk-bind-tokens" checked />
+            <span>Bind design tokens (<code>colors/foreground/primary</code>)</span>
+          </label>
 
-        <div class="btn-row">
-          <div>
-            <div class="label" style="margin-bottom:5px;">Category</div>
-            <select id="select-category">
-              <option value="all">All Categories (450)</option>
-            </select>
-          </div>
-          <div>
-            <div class="label" style="margin-bottom:5px;">Target Page</div>
-            <select id="select-scope">
-              <option value="icons-page">Icons Page (Auto)</option>
-              <option value="current-page">Current Page</option>
-            </select>
-          </div>
+          <label class="checkbox-row">
+            <input type="checkbox" id="chk-descriptions" checked />
+            <span>Sync searchable tags into component descriptions</span>
+          </label>
         </div>
 
-        <label class="checkbox-row">
-          <input type="checkbox" id="chk-bind-tokens" checked />
-          <span>Bind color to semantic variable (<code>colors/foreground/primary</code>)</span>
-        </label>
-
-        <label class="checkbox-row">
-          <input type="checkbox" id="chk-descriptions" checked />
-          <span>Sync searchable tags into component descriptions</span>
-        </label>
-      </div>
-
-      <!-- Actions -->
-      <div class="card">
-        <button id="btn-sync-build" class="btn-primary">Sync &amp; Build All (One Click)</button>
-        <div class="btn-row">
-          <button id="btn-sync-only" class="btn-secondary">Update Existing Only</button>
-          <button id="btn-build-missing" class="btn-secondary">Build Missing Only</button>
-        </div>
-
-        <div id="progress-wrap" class="progress-wrap">
-          <div class="progress-track">
-            <div id="progress-fill" class="progress-fill"></div>
+        <!-- Actions -->
+        <div class="card sync-actions-card">
+          <button id="btn-sync-build" class="btn-primary">Sync &amp; Build All (One Click)</button>
+          <div class="btn-row">
+            <button id="btn-sync-only" class="btn-secondary">Update Existing Only</button>
+            <button id="btn-build-missing" class="btn-secondary">Build Missing Only</button>
           </div>
-          <div id="status-text" class="status-text">Ready.</div>
+
+          <div id="progress-wrap" class="progress-wrap">
+            <div class="progress-track">
+              <div id="progress-fill" class="progress-fill"></div>
+            </div>
+            <div id="status-text" class="status-text">Ready.</div>
+          </div>
         </div>
       </div>
     </div>
 
     <!-- TAB 2: BROWSE & INSERT -->
     <div id="tab-browse" class="content hidden">
-      <input type="text" id="browse-search" placeholder="Search 450 icons (globe, eraser, back, arrow)..." />
-      <div class="btn-row">
-        <div class="seg" id="browse-variant">
-          <button data-val="stroke" class="active">Stroke</button>
-          <button data-val="fill">Fill</button>
-        </div>
-        <div class="seg" id="browse-size">
-          <button data-val="16">16</button>
-          <button data-val="20">20</button>
-          <button data-val="24" class="active">24</button>
-          <button data-val="32">32</button>
+      <div class="browse-toolbar">
+        <input type="text" id="browse-search" placeholder="Search 450 icons (globe, eraser, back, arrow)..." />
+        <div class="btn-row">
+          <div class="seg" id="browse-variant">
+            <button data-val="stroke" class="active">Stroke</button>
+            <button data-val="fill">Fill</button>
+          </div>
+          <div class="seg" id="browse-size">
+            <button data-val="16">16</button>
+            <button data-val="20">20</button>
+            <button data-val="24" class="active">24</button>
+            <button data-val="32">32</button>
+          </div>
         </div>
       </div>
       <div id="browse-count" class="label">Showing 450 icons · Click to insert on canvas</div>
       <div id="browse-grid" class="browse-grid"></div>
+    </div>
+
+    <!-- Bottom-Right Resize Grip -->
+    <div id="resize-handle" class="resize-handle" title="Drag to resize plugin window">
+      <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
+        <path d="M9 1L1 9M9 5L5 9" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+      </svg>
     </div>
   </div>
 
@@ -547,7 +624,7 @@
       });
       $('browse-count').textContent = `Showing ${filtered.length} icons · Click to insert on canvas`;
       const grid = $('browse-grid');
-      const slice = filtered.slice(0, 120);
+      const slice = filtered.slice(0, 160);
       grid.innerHTML = slice
         .map(
           (ic) =>
@@ -670,6 +747,27 @@
         targetScope: state.targetScope
       });
     }
+
+    // Drag-to-resize plugin modal
+    const handle = $('resize-handle');
+    let resizing = false;
+
+    handle.addEventListener('pointerdown', (e) => {
+      resizing = true;
+      handle.setPointerCapture(e.pointerId);
+    });
+
+    handle.addEventListener('pointermove', (e) => {
+      if (!resizing) return;
+      const w = Math.max(340, Math.min(960, Math.round(e.clientX + 6)));
+      const h = Math.max(460, Math.min(920, Math.round(e.clientY + 6)));
+      post({ type: 'RESIZE', width: w, height: h });
+    });
+
+    handle.addEventListener('pointerup', (e) => {
+      resizing = false;
+      try { handle.releasePointerCapture(e.pointerId); } catch {}
+    });
 
     window.onmessage = (event) => {
       const msg = event.data?.pluginMessage;

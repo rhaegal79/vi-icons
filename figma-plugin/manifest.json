@@ -10,11 +10,13 @@
   "editorType": ["figma"],
   "networkAccess": {
     "allowedDomains": [
-      "https://raw.githubusercontent.com"
+      "https://raw.githubusercontent.com",
+      "https://api.fontshare.com",
+      "https://cdn.fontshare.com"
     ],
     "devAllowedDomains": [
       "http://localhost:5173"
     ],
-    "reasoning": "Fetches the latest Clear Icons icons.json catalog from GitHub or localhost for one-click icon synchronization."
+    "reasoning": "Fetches the latest Clear Icons icons.json catalog from GitHub/localhost and loads the Satoshi typeface for the plugin UI."
   }
 }
