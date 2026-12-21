@@ -1,8 +1,8 @@
 {
-  "name": "tc-icons",
+  "name": "clear-icons",
   "private": false,
   "version": "1.0.0",
-  "description": "450 open-source, live stroke-only SVG icons across 14 categories built for TC | Design System.",
+  "description": "450 open-source, live stroke & masked-fill SVG icons across 14 categories — Clear Icons.",
   "type": "module",
   "scripts": {
     "dev": "vite",

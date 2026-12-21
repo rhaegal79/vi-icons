@@ -76,7 +76,7 @@ export function MorphableIcon({ icon, controls, displaySize }: MorphableIconProp
       height={px}
       viewBox="0 0 24 24"
       preserveAspectRatio="xMidYMid meet"
-      className="tc-icon-svg"
+      className="clear-icon-svg"
       shapeRendering="geometricPrecision"
       fill="none"
       aria-hidden="true"
@@ -116,7 +116,7 @@ export function MorphableIcon({ icon, controls, displaySize }: MorphableIconProp
 
       {/* Layer 1: Stroke State */}
       <g
-        className="tc-icon-layer"
+        className="clear-icon-layer"
         style={{ opacity: isFill ? 0 : 1 }}
         fill="none"
         stroke="currentColor"
@@ -128,7 +128,7 @@ export function MorphableIcon({ icon, controls, displaySize }: MorphableIconProp
 
       {/* Layer 2: Masked-Cutout Fill State (container icons only) */}
       {fm.hasContainer && (
-        <g className="tc-icon-layer" style={{ opacity: isFill ? 1 : 0 }}>
+        <g className="clear-icon-layer" style={{ opacity: isFill ? 1 : 0 }}>
           <g
             fill="currentColor"
             stroke="currentColor"

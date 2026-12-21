@@ -15,8 +15,12 @@ export function TopHeader() {
     <header className="site-header">
       <div className="site-header-inner">
         <a href="#top" className="brand-link" id="top">
-          <span className="brand-mark">TC</span>
-          <span>TC Icons</span>
+          <span className="brand-mark" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="12" cy="12" r="8" />
+            </svg>
+          </span>
+          <span>Clear Icons</span>
         </a>
 
         <nav className="header-nav" aria-label="Main navigation">

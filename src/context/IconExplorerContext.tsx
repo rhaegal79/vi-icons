@@ -6,7 +6,7 @@ import type { CategoryInfo, IconControlsState, IconItem } from '../types/icon';
 
 export const FIGMA_URL =
   'https://www.figma.com/design/bvsUSCCHjHugSou93igOWZ/TC-%7C--Design-System?node-id=0-1&t=Nzk0ymgWe93XDgQY-1';
-export const GITHUB_REPO_URL = 'https://github.com/rhaegal79/tc-icons';
+export const GITHUB_REPO_URL = 'https://github.com/rhaegal79/clear-icons';
 export const PORTFOLIO_URL = 'https://itsarsham.com';
 export const BOOK_URL = 'https://itsarsham.com/book';
 
@@ -172,7 +172,7 @@ export function IconExplorerProvider({ children }: { children: ReactNode }) {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `tc-icons-${ALL_ICONS.length}-${controls.styleMode}-${controls.strokeWidth}px.zip`;
+      a.download = `clear-icons-${ALL_ICONS.length}-${controls.styleMode}-${controls.strokeWidth}px.zip`;
       document.body.appendChild(a);
       a.click();
       a.remove();
