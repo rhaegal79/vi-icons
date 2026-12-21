@@ -1,0 +1,56 @@
+/* ==========================================================================
+   TC Icons — Pure Monochrome Design Tokens (Zero Blue/Slate Cast)
+   Dark Mode: #0A0A0A / #111111 / #1F1F1F / #FFFFFF
+   Light Mode: #FAFAFA / #FFFFFF / #E5E5E5 / #0A0A0A
+   ========================================================================== */
+
+:root {
+  color-scheme: dark light;
+
+  &:has(> head > meta[name="color-scheme"][content="dark"]) {
+    color-scheme: dark;
+  }
+  &:has(> head > meta[name="color-scheme"][content="light"]) {
+    color-scheme: light;
+  }
+
+  --bg-page: light-dark(#fafafa, #0a0a0a);
+  --bg-surface: light-dark(#ffffff, #111111);
+  --bg-surface-hover: light-dark(#f4f4f4, #161616);
+  --bg-control: light-dark(#f2f2f2, #141414);
+  --bg-control-active: light-dark(#0a0a0a, #262626);
+  --bg-modal: light-dark(#ffffff, #0f0f0f);
+  --bg-stage: light-dark(#f5f5f5, #141414);
+
+  --bg-cta-primary: light-dark(#0a0a0a, #ffffff);
+  --bg-cta-primary-hover: light-dark(#262626, #e8e8e8);
+  --text-cta-primary: light-dark(#ffffff, #0a0a0a);
+
+  --bg-cta-secondary: light-dark(#ffffff, #141414);
+  --bg-cta-secondary-hover: light-dark(#f4f4f4, #1c1c1c);
+
+  --border-subtle: light-dark(#e5e5e5, #1f1f1f);
+  --border-control: light-dark(#dddddd, #262626);
+  --border-hover: light-dark(#c4c4c4, #383838);
+
+  --text-primary: light-dark(#0a0a0a, #f5f5f5);
+  --text-strong: light-dark(#0a0a0a, #ffffff);
+  --text-secondary: light-dark(#666666, #8a8a8a);
+  --text-muted: light-dark(#888888, #6b6b6b);
+
+  --pill-active-bg: light-dark(#0a0a0a, #ffffff);
+  --pill-active-text: light-dark(#ffffff, #0a0a0a);
+
+  --grid-line: light-dark(rgba(10, 10, 10, 0.07), rgba(255, 255, 255, 0.06));
+  --backdrop: light-dark(rgba(0, 0, 0, 0.36), rgba(0, 0, 0, 0.72));
+  --shadow-modal: light-dark(0 24px 64px rgba(0, 0, 0, 0.16), 0 28px 80px rgba(0, 0, 0, 0.75));
+
+  --font-sans: 'Satoshi', -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-modal: 20px;
+  --radius-full: 9999px;
+}
