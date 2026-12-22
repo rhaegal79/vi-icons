@@ -6,14 +6,8 @@ import {
   useIconExplorer
 } from '../context/IconExplorerContext';
 import { buildIconSvgMarkup, MorphableIcon } from './MorphableIcon';
+import { DraggableSegmented } from './DraggableSegmented';
 import { SPRING_SNAPPY, TRANSITION_FAST } from '../lib/motion';
-import {
-  GlassActionButton,
-  GlassButton,
-  GlassCard,
-  GlassTabs
-} from '@/components/liquid-glass';
-import { GlassInput } from '@/components/liquid-glass/glass-input';
 import type { IconItem, IconSizeOption, IconStyleMode, StrokeWidthOption } from '../types/icon';
 
 const HERO_MOSAIC_IDS = [
@@ -38,17 +32,17 @@ const STYLE_OPTIONS: { value: IconStyleMode; label: string }[] = [
   { value: 'stroke', label: 'Stroke' },
   { value: 'fill', label: 'Fill' }
 ];
-const STROKE_TAB_OPTIONS = [
-  { value: '1', label: '1' },
-  { value: '1.5', label: '1.5' },
-  { value: '2', label: '2' }
-] as const;
-const SIZE_TAB_OPTIONS = [
-  { value: '16', label: '16' },
-  { value: '20', label: '20' },
-  { value: '24', label: '24' },
-  { value: '32', label: '32' }
-] as const;
+const STROKE_OPTIONS: { value: StrokeWidthOption; label: string }[] = [
+  { value: 1, label: '1' },
+  { value: 1.5, label: '1.5' },
+  { value: 2, label: '2' }
+];
+const SIZE_OPTIONS: { value: IconSizeOption; label: string }[] = [
+  { value: 16, label: '16' },
+  { value: 20, label: '20' },
+  { value: 24, label: '24' },
+  { value: 32, label: '32' }
+];
 
 export function IconGrid() {
   const {
@@ -63,21 +57,21 @@ export function IconGrid() {
     controls,
     setControls,
     setActiveIcon,
+    downloadingAll,
     downloadAllZip,
     showToast
   } = useIconExplorer();
 
   const [copiedId, setCopiedId] = useState<string | null>(null);
-  const searchWrapRef = useRef<HTMLDivElement>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      const activeTag = document.activeElement?.tagName;
-      if (e.key === '/' && activeTag !== 'INPUT' && activeTag !== 'TEXTAREA') {
-        const anyOpenDialog = document.querySelector('[role="dialog"]');
+      if (e.key === '/' && document.activeElement !== searchRef.current) {
+        const anyOpenDialog = document.querySelector('dialog[open]');
         if (!anyOpenDialog) {
           e.preventDefault();
-          searchWrapRef.current?.querySelector('input')?.focus();
+          searchRef.current?.focus();
         }
       }
     };
@@ -89,8 +83,6 @@ export function IconGrid() {
     const byId = new Map(allIcons.map((i) => [i.id, i]));
     return HERO_MOSAIC_IDS.map((id) => byId.get(id)).filter((x): x is IconItem => Boolean(x));
   }, [allIcons]);
-
-  const featuredIcon = heroMosaicIcons[7] ?? allIcons[0];
 
   const handleQuickCopy = async (e: React.MouseEvent, ic: IconItem) => {
     e.stopPropagation();
@@ -105,7 +97,7 @@ export function IconGrid() {
 
   return (
     <main className="page-shell">
-      {/* 2-Column Hero with Live Liquid Glass Showcase over Monochrome Editorial Backdrop */}
+      {/* 2-Column Hero */}
       <section className="hero">
         <div>
           <span className="hero-badge">
@@ -114,142 +106,82 @@ export function IconGrid() {
           <h1 className="hero-title">Vi Icons</h1>
           <p className="hero-desc">
             {allIcons.length} icons in {categories.length} categories, drawn on a 24px grid with one consistent
-            stroke. Copy or download any icon as SVG, or sync them straight into Figma.
+            stroke. Copy or download any icon as SVG, or use them directly in Figma.
           </p>
-          <div className="hero-actions gap-2.5">
-            <GlassButton
-              size="lg"
-              material="tinted"
-              asChild
-              className="bg-[#0A0A0A] text-white dark:bg-white dark:text-[#0A0A0A]"
-              icon={
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+          <div className="hero-actions">
+            <a href={FIGMA_URL} target="_blank" rel="noreferrer" className="btn btn-primary">
+              <span>Open Figma Library</span>
+              <span className="btn-arrow-circle" aria-hidden="true">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M5 12h14m-7-7 7 7-7 7" />
                 </svg>
-              }
-              iconPosition="end"
-            >
-              <a href={FIGMA_URL} target="_blank" rel="noreferrer">
-                Open Figma Library
-              </a>
-            </GlassButton>
+              </span>
+            </a>
 
-            <GlassButton
-              size="lg"
-              material="tinted"
-              asChild
-              className="bg-white text-[#0A0A0A] dark:bg-[#161616] dark:text-[#F5F5F5]"
-            >
-              <a href={GITHUB_REPO_URL} target="_blank" rel="noreferrer">
-                View on GitHub
-              </a>
-            </GlassButton>
+            <a href={GITHUB_REPO_URL} target="_blank" rel="noreferrer" className="btn btn-secondary">
+              View on GitHub
+            </a>
 
-            <GlassActionButton
-              size="lg"
-              material="tinted"
-              className="bg-white text-[#0A0A0A] dark:bg-[#161616] dark:text-[#F5F5F5]"
-              pendingLabel="Bundling"
-              successLabel="Downloaded"
-              resetAfter={2200}
-              onAction={downloadAllZip}
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={downloadAllZip}
+              disabled={downloadingAll}
             >
-              Download all
-            </GlassActionButton>
+              <span>{downloadingAll ? 'Bundling…' : 'Download all'}</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" />
+              </svg>
+            </button>
           </div>
           <p className="hero-license">Free for personal and commercial work under the MIT License.</p>
         </div>
 
-        {/* Hero Right: Monochrome Engraving Backdrop + Live WebGL2 GlassCard */}
-        <div className="hero-mosaic-wrap">
-          <div className="hero-glass-stage">
-            <svg
-              className="hero-engraving-bg"
-              viewBox="0 0 420 280"
-              fill="none"
-              aria-hidden="true"
-            >
-              <defs>
-                <radialGradient id="vi-glow" cx="50%" cy="50%" r="52%">
-                  <stop offset="0%" stopColor="currentColor" stopOpacity="0.16" />
-                  <stop offset="60%" stopColor="currentColor" stopOpacity="0.05" />
-                  <stop offset="100%" stopColor="currentColor" stopOpacity="0" />
-                </radialGradient>
-              </defs>
-              <rect width="420" height="280" fill="url(#vi-glow)" />
-              <g className="hero-engraving-rings" stroke="currentColor" strokeOpacity="0.18" strokeWidth="1">
-                <circle cx="210" cy="140" r="46" />
-                <circle cx="210" cy="140" r="78" strokeDasharray="4 5" />
-                <circle cx="210" cy="140" r="110" />
-                <circle cx="210" cy="140" r="144" strokeDasharray="2 6" />
-                <circle cx="210" cy="140" r="182" />
-                <line x1="20" y1="140" x2="400" y2="140" strokeOpacity="0.12" />
-                <line x1="210" y1="12" x2="210" y2="268" strokeOpacity="0.12" />
-              </g>
-            </svg>
-
-            <div className="hero-mosaic" aria-hidden="true">
-              {heroMosaicIcons.map((ic, idx) => (
-                <button
-                  key={ic.id}
-                  type="button"
-                  className={`mosaic-tile${idx === 7 ? ' opacity-0 pointer-events-none' : ''}`}
-                  tabIndex={-1}
-                  onClick={() => setActiveIcon(ic)}
-                  title={ic.label}
-                >
-                  <MorphableIcon icon={ic} controls={controls} displaySize={22} />
-                </button>
-              ))}
-            </div>
-
-            {featuredIcon && (
-              <GlassCard
-                live
-                blur={2.5}
-                className="hero-live-glass-card rounded-[24px] p-4 flex flex-col items-center justify-center gap-1.5 cursor-pointer"
-                onClick={() => setActiveIcon(featuredIcon)}
-                role="button"
-                tabIndex={0}
-                aria-label={`Inspect featured ${featuredIcon.label} icon`}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    setActiveIcon(featuredIcon);
-                  }
-                }}
+        <div className="hero-mosaic-wrap" aria-hidden="true">
+          <div className="hero-mosaic">
+            {heroMosaicIcons.map((ic, idx) => (
+              <button
+                key={ic.id}
+                type="button"
+                className={`mosaic-tile${idx === 7 ? ' featured' : ''}`}
+                tabIndex={-1}
+                onClick={() => setActiveIcon(ic)}
+                title={ic.label}
               >
-                <MorphableIcon icon={featuredIcon} controls={controls} displaySize={30} />
-                <span className="text-[11px] font-semibold tracking-tight opacity-85">
-                  {featuredIcon.label}
-                </span>
-              </GlassCard>
-            )}
+                <MorphableIcon icon={ic} controls={controls} displaySize={22} />
+              </button>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* Sticky 40px Floating Controls Toolbar + Category Pills */}
+      {/* Inline Toolbar Row + Category Pills */}
       <section className="toolbar-sticky" id="library" aria-label="Search and filter icons">
         <div className="toolbar-row">
-          <div className="search-box" ref={searchWrapRef}>
-            <GlassInput
-              size="md"
-              material="tinted"
-              className="w-full bg-white text-[#0A0A0A] dark:bg-[#141414] dark:text-[#F5F5F5]"
-              placeholder={`Search ${allIcons.length} icons…`}
+          <div className="search-box">
+            <svg className="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.35-4.35" />
+            </svg>
+            <input
+              ref={searchRef}
+              type="search"
+              className="search-input"
+              placeholder={`Search ${allIcons.length} icons...`}
               value={query}
-              onValueChange={setQuery}
-              clearable
-              clearLabel="Clear search"
+              onChange={(e) => setQuery(e.target.value)}
               aria-label="Search icons"
-              start={
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <circle cx="11" cy="11" r="8" />
-                  <path d="m21 21-4.35-4.35" />
-                </svg>
-              }
             />
+            {query && (
+              <button
+                type="button"
+                className="search-clear"
+                onClick={() => setQuery('')}
+                aria-label="Clear search"
+              >
+                ×
+              </button>
+            )}
           </div>
 
           <div className="toolbar-controls">
@@ -257,37 +189,31 @@ export function IconGrid() {
 
             <div className="seg-group">
               <span>Style</span>
-              <GlassTabs
-                size="md"
-                aria-label="Icon style"
-                value={controls.styleMode}
-                onValueChange={(val) => setControls({ styleMode: val })}
+              <DraggableSegmented
+                ariaLabel="Icon style"
                 options={STYLE_OPTIONS}
-                highlightClassName="bg-[#0A0A0A] text-white dark:bg-white dark:text-[#0A0A0A]"
+                value={controls.styleMode}
+                onChange={(val) => setControls({ styleMode: val })}
               />
             </div>
 
             <div className="seg-group">
               <span>Stroke</span>
-              <GlassTabs
-                size="md"
-                aria-label="Stroke width"
-                value={String(controls.strokeWidth)}
-                onValueChange={(val) => setControls({ strokeWidth: Number(val) as StrokeWidthOption })}
-                options={STROKE_TAB_OPTIONS}
-                highlightClassName="bg-[#0A0A0A] text-white dark:bg-white dark:text-[#0A0A0A]"
+              <DraggableSegmented
+                ariaLabel="Stroke width"
+                options={STROKE_OPTIONS}
+                value={controls.strokeWidth}
+                onChange={(val) => setControls({ strokeWidth: val })}
               />
             </div>
 
             <div className="seg-group">
               <span>Size</span>
-              <GlassTabs
-                size="md"
-                aria-label="Icon size"
-                value={String(controls.size)}
-                onValueChange={(val) => setControls({ size: Number(val) as IconSizeOption })}
-                options={SIZE_TAB_OPTIONS}
-                highlightClassName="bg-[#0A0A0A] text-white dark:bg-white dark:text-[#0A0A0A]"
+              <DraggableSegmented
+                ariaLabel="Icon size"
+                options={SIZE_OPTIONS}
+                value={controls.size}
+                onChange={(val) => setControls({ size: val })}
               />
             </div>
           </div>
@@ -325,7 +251,7 @@ export function IconGrid() {
         </div>
       </section>
 
-      {/* Lightweight Pure-CSS Icon Grid Grouped by Category (Zero per-card WebGL canvases) */}
+      {/* Icon Grid Grouped by Category */}
       <AnimatePresence mode="popLayout">
         {groupedIcons.length === 0 ? (
           <motion.div
@@ -339,19 +265,16 @@ export function IconGrid() {
             <p>
               No icons matched <strong>“{query}”</strong>.
             </p>
-            <div className="mt-4 flex justify-center">
-              <GlassButton
-                size="md"
-                material="tinted"
-                className="bg-white text-[#0A0A0A] dark:bg-[#161616] dark:text-[#F5F5F5]"
-                onClick={() => {
-                  setQuery('');
-                  setSelectedCategory('all');
-                }}
-              >
-                Reset search
-              </GlassButton>
-            </div>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() => {
+                setQuery('');
+                setSelectedCategory('all');
+              }}
+            >
+              Reset search
+            </button>
           </motion.div>
         ) : (
           groupedIcons.map((group) => (

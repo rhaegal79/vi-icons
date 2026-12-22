@@ -1,17 +1,19 @@
 import { MotionConfig } from 'framer-motion';
-import { IconExplorerProvider } from './context/IconExplorerContext';
+import { IconExplorerProvider, useIconExplorer } from './context/IconExplorerContext';
 import { TopHeader } from './components/TopHeader';
 import { IconGrid } from './components/IconGrid';
 import { IconPreviewModal } from './components/IconPreviewModal';
-import { GlassToaster } from '@/components/liquid-glass/glass-toast';
+import { Toast } from './components/Toast';
 
 function IconsPage() {
+  const { toastMessage } = useIconExplorer();
+
   return (
     <>
       <TopHeader />
       <IconGrid />
       <IconPreviewModal />
-      <GlassToaster side="bottom" align="center" gather={false} />
+      <Toast message={toastMessage} />
     </>
   );
 }

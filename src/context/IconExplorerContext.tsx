@@ -2,7 +2,6 @@ import { createContext, useContext, useEffect, useMemo, useState, type ReactNode
 import JSZip from 'jszip';
 import iconsData from '../data/icons.json';
 import { buildIconSvgMarkup } from '../components/MorphableIcon';
-import { toast } from '@/components/liquid-glass/glass-toast';
 import type { CategoryInfo, IconControlsState, IconItem } from '../types/icon';
 
 export const FIGMA_URL =
@@ -93,7 +92,6 @@ export function IconExplorerProvider({ children }: { children: ReactNode }) {
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
-    toast.success(msg);
     window.setTimeout(() => {
       setToastMessage((curr) => (curr === msg ? null : curr));
     }, 1800);

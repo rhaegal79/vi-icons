@@ -2,31 +2,29 @@
    Vi Icons — Pure Monochrome Layout (No Sidebar)
    ========================================================================== */
 
-@layer base {
-  *,
-  *::before,
-  *::after {
-    box-sizing: border-box;
-  }
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
 
-  html {
-    scroll-behavior: smooth;
-  }
+html {
+  scroll-behavior: smooth;
+}
 
-  body {
-    margin: 0;
-    font-family: var(--font-sans);
-    background-color: var(--bg-page);
-    color: var(--text-primary);
-    -webkit-font-smoothing: antialiased;
-    min-height: 100vh;
-  }
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+}
 
-  button,
-  input {
-    font-family: inherit;
-    color: inherit;
-  }
+button,
+input {
+  font-family: inherit;
+  color: inherit;
 }
 
 /* --------------------------------------------------------------------------
@@ -276,64 +274,10 @@
   color: var(--text-muted);
 }
 
-/* Floating Radial Icon Mosaic + Live Liquid Glass Stage */
+/* Floating Radial Icon Mosaic */
 .hero-mosaic-wrap {
   display: flex;
   justify-content: flex-end;
-}
-
-.hero-glass-stage {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-}
-
-.hero-engraving-bg {
-  position: absolute;
-  inset: -12px;
-  width: calc(100% + 24px);
-  height: calc(100% + 24px);
-  color: var(--text-strong);
-  pointer-events: none;
-  z-index: 0;
-}
-
-.hero-engraving-rings {
-  transform-origin: 210px 140px;
-  animation: vi-engraving-drift 38s linear infinite;
-}
-
-@keyframes vi-engraving-drift {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-.hero-live-glass-card {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  width: 112px;
-  height: 112px;
-  z-index: 4;
-  color: var(--text-strong);
-}
-
-.modal-inner-glass {
-  padding: 8px;
-}
-
-.modal-close-glass {
-  position: absolute !important;
-  top: 4px;
-  right: 4px;
-  z-index: 10;
 }
 
 .hero-mosaic {
@@ -412,7 +356,7 @@
 
 .search-input {
   width: 100%;
-  height: 40px;
+  height: 42px;
   padding: 0 40px 0 42px;
   border-radius: var(--radius-full);
   border: 1px solid var(--border-subtle);
@@ -420,7 +364,18 @@
   color: var(--text-strong);
   font-size: 14px;
   outline: none;
-  transition: border-color 0.16s ease, background 0.16s ease;
+  box-shadow:
+    0 10px 28px -8px rgba(0, 0, 0, 0.12),
+    0 2px 6px rgba(0, 0, 0, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  transition: border-color 0.16s ease, background 0.16s ease, box-shadow 0.18s ease;
+}
+
+[data-theme='dark'] .search-input {
+  box-shadow:
+    0 12px 30px -8px rgba(0, 0, 0, 0.65),
+    0 2px 6px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
 }
 
 .search-input::placeholder {
@@ -429,6 +384,17 @@
 
 .search-input:focus {
   border-color: var(--border-hover);
+  box-shadow:
+    0 14px 34px -8px rgba(0, 0, 0, 0.16),
+    0 3px 8px rgba(0, 0, 0, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+[data-theme='dark'] .search-input:focus {
+  box-shadow:
+    0 16px 36px -8px rgba(0, 0, 0, 0.78),
+    0 3px 8px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
 }
 
 .search-clear {
@@ -471,6 +437,7 @@
 }
 
 .segmented {
+  position: relative;
   display: inline-flex;
   align-items: center;
   padding: 3px;
@@ -478,6 +445,56 @@
   border: 1px solid var(--border-subtle);
   background: var(--bg-surface);
   gap: 2px;
+  box-shadow:
+    0 6px 18px -6px rgba(0, 0, 0, 0.08),
+    0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+[data-theme='dark'] .segmented {
+  box-shadow:
+    0 8px 20px -6px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.segmented-draggable {
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+
+.segmented-draggable.is-dragging {
+  cursor: grabbing;
+}
+
+.seg-thumb {
+  position: absolute;
+  left: 0;
+  top: 3px;
+  bottom: 3px;
+  border-radius: var(--radius-full);
+  background: var(--bg-control-active);
+  z-index: 0;
+  pointer-events: none;
+  box-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  transition: box-shadow 0.18s ease, background 0.18s ease;
+}
+
+.seg-thumb.dragging {
+  background: color-mix(in srgb, var(--bg-control-active) 88%, rgba(255, 255, 255, 0.2));
+  box-shadow:
+    0 10px 24px -4px rgba(0, 0, 0, 0.26),
+    0 2px 8px rgba(0, 0, 0, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.12);
+}
+
+[data-theme='dark'] .seg-thumb.dragging {
+  box-shadow:
+    0 12px 26px -4px rgba(0, 0, 0, 0.72),
+    0 0 0 1px rgba(255, 255, 255, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24);
 }
 
 .seg-btn {
