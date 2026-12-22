@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useMemo, useState, type ReactNode
 import JSZip from 'jszip';
 import iconsData from '../data/icons.json';
 import { buildIconSvgMarkup } from '../components/MorphableIcon';
+import { toast } from '@/components/liquid-glass/glass-toast';
 import type { CategoryInfo, IconControlsState, IconItem } from '../types/icon';
 
 export const FIGMA_URL =
@@ -76,6 +77,10 @@ export function IconExplorerProvider({ children }: { children: ReactNode }) {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   useEffect(() => {
+    document.documentElement.setAttribute('data-theme', scheme);
+  }, [scheme]);
+
+  useEffect(() => {
     const sync = () => setScheme(getResolvedScheme());
     const mq = window.matchMedia('(prefers-color-scheme: dark)');
     mq.addEventListener('change', sync);
@@ -88,6 +93,7 @@ export function IconExplorerProvider({ children }: { children: ReactNode }) {
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
+    toast.success(msg);
     window.setTimeout(() => {
       setToastMessage((curr) => (curr === msg ? null : curr));
     }, 1800);

@@ -1,15 +1,31 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useIconExplorer } from '../context/IconExplorerContext';
 import { buildIconSvgMarkup, MorphableIcon } from './MorphableIcon';
 import { SPRING_SNAPPY, TRANSITION_FAST } from '../lib/motion';
+import { GlassButton, GlassTabs } from '@/components/liquid-glass';
+import {
+  GlassDialog,
+  GlassDialogContent,
+  GlassDialogTitle
+} from '@/components/liquid-glass/glass-dialog';
 import type { IconStyleMode, StrokeWidthOption } from '../types/icon';
+
+const PREVIEW_OPTIONS = [
+  { value: 'grid', label: 'Grid' },
+  { value: 'ui', label: 'In UI' }
+] as const;
 
 const STYLE_OPTIONS: { value: IconStyleMode; label: string }[] = [
   { value: 'stroke', label: 'Stroke' },
   { value: 'fill', label: 'Fill' }
 ];
-const STROKE_OPTIONS: StrokeWidthOption[] = [1, 1.5, 2];
+
+const STROKE_OPTIONS = [
+  { value: '1', label: '1' },
+  { value: '1.5', label: '1.5' },
+  { value: '2', label: '2' }
+] as const;
 
 export function IconPreviewModal() {
   const {
@@ -25,39 +41,12 @@ export function IconPreviewModal() {
 
   const [copied, setCopied] = useState(false);
   const [previewMode, setPreviewMode] = useState<'grid' | 'ui'>('grid');
-  const dialogRef = useRef<HTMLDialogElement>(null);
 
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-    if (activeIcon) {
-      if (!dialog.open) dialog.showModal();
-    } else if (dialog.open) {
-      dialog.close();
-    }
-  }, [activeIcon]);
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog || 'closedBy' in HTMLDialogElement.prototype) return;
-    const isOutside = (e: PointerEvent) => {
-      const r = dialog.getBoundingClientRect();
-      return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
-    };
-    let pressedOutside = false;
-    const onDown = (e: PointerEvent) => {
-      pressedOutside = isOutside(e);
-    };
-    const onUp = (e: PointerEvent) => {
-      if (pressedOutside && isOutside(e)) dialog.close();
-    };
-    dialog.addEventListener('pointerdown', onDown);
-    dialog.addEventListener('pointerup', onUp);
-    return () => {
-      dialog.removeEventListener('pointerdown', onDown);
-      dialog.removeEventListener('pointerup', onUp);
-    };
-  }, []);
+  const close = () => {
+    setActiveIcon(null);
+    setCopied(false);
+    setPreviewMode('grid');
+  };
 
   const handleCopySvg = async () => {
     if (!activeIcon) return;
@@ -69,59 +58,41 @@ export function IconPreviewModal() {
   };
 
   return (
-    <dialog
-      ref={dialogRef}
-      className="icon-modal"
-      aria-labelledby="icon-modal-title"
-      {...({ closedby: 'any' } as Record<string, string>)}
-      onClose={() => {
-        if (dialogRef.current) dialogRef.current.returnValue = '';
-        setActiveIcon(null);
-        setCopied(false);
-        setPreviewMode('grid');
+    <GlassDialog
+      open={Boolean(activeIcon)}
+      onOpenChange={(open) => {
+        if (!open) close();
       }}
     >
-      <AnimatePresence>
+      <GlassDialogContent
+        dim={0.48}
+        className="w-[min(760px,calc(100vw-32px))] max-w-none"
+      >
         {activeIcon && (
-          <motion.div
-            key={activeIcon.id}
-            className="modal-inner"
-            initial={{ opacity: 0, scale: 0.96 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.96 }}
-            transition={SPRING_SNAPPY}
-          >
-            <button
-              type="button"
-              className="modal-close"
-              onClick={() => dialogRef.current?.close()}
+          <div className="modal-inner modal-inner-glass">
+            <GlassButton
+              size="sm"
+              material="tinted"
+              className="modal-close-glass w-8 !px-0 bg-white/80 text-[#0A0A0A] dark:bg-[#1B1B1B] dark:text-[#F5F5F5]"
+              onClick={close}
               aria-label="Close modal"
             >
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M18 6 6 18M6 6l12 12" />
               </svg>
-            </button>
+            </GlassButton>
 
             <div className="modal-left-col">
               <div className="modal-preview-box">
                 <div className="modal-preview-tabs">
-                  <div className="segmented" role="tablist" aria-label="Preview mode">
-                    {(['grid', 'ui'] as const).map((mode) => (
-                      <button
-                        key={mode}
-                        type="button"
-                        role="tab"
-                        aria-selected={previewMode === mode}
-                        className={`seg-btn${previewMode === mode ? ' active' : ''}`}
-                        onClick={() => setPreviewMode(mode)}
-                      >
-                        {previewMode === mode && (
-                          <motion.span layoutId="modal-preview-tab" className="seg-pill-bg" transition={SPRING_SNAPPY} />
-                        )}
-                        {mode === 'grid' ? 'Grid' : 'In UI'}
-                      </button>
-                    ))}
-                  </div>
+                  <GlassTabs
+                    size="sm"
+                    aria-label="Preview mode"
+                    value={previewMode}
+                    onValueChange={(val) => setPreviewMode(val)}
+                    options={PREVIEW_OPTIONS}
+                    highlightClassName="bg-[#0A0A0A] text-white dark:bg-white dark:text-[#0A0A0A]"
+                  />
                 </div>
 
                 <AnimatePresence mode="wait" initial={false}>
@@ -146,7 +117,6 @@ export function IconPreviewModal() {
                       transition={TRANSITION_FAST}
                       aria-label="Real-world UI context preview"
                     >
-                      {/* Locked Buttons */}
                       <div className="in-ui-btn-row">
                         <span className="in-ui-btn in-ui-btn-primary">
                           <MorphableIcon icon={activeIcon} controls={controls} displaySize={15} />
@@ -158,7 +128,6 @@ export function IconPreviewModal() {
                         </span>
                       </div>
 
-                      {/* Locked Nav Item */}
                       <div className="in-ui-nav-item">
                         <span className="in-ui-nav-left">
                           <MorphableIcon icon={activeIcon} controls={controls} displaySize={16} />
@@ -167,7 +136,6 @@ export function IconPreviewModal() {
                         <span className="in-ui-kbd">⌘K</span>
                       </div>
 
-                      {/* Locked Badge & Search Input */}
                       <div className="in-ui-badge-row">
                         <span className="in-ui-badge">
                           <MorphableIcon icon={activeIcon} controls={controls} displaySize={13} />
@@ -191,10 +159,12 @@ export function IconPreviewModal() {
 
             <div className="modal-meta">
               <span className="modal-cat-pill">{activeIcon.categoryTitle}</span>
-              <h1 className="modal-title" id="icon-modal-title">
+              <GlassDialogTitle className="modal-title !text-[32px] !leading-[1.08] !tracking-[-0.03em] !font-bold">
                 {activeIcon.label}
-              </h1>
-              <p className="modal-desc">icon/outline/{activeIcon.id}</p>
+              </GlassDialogTitle>
+              <p className="modal-desc">
+                icon/{controls.styleMode === 'fill' ? 'filled' : 'outline'}/{activeIcon.id}
+              </p>
 
               <div>
                 <div className="modal-field-label">Use it for</div>
@@ -212,7 +182,7 @@ export function IconPreviewModal() {
                       onClick={() => {
                         setQuery(tag);
                         setSelectedCategory('all');
-                        dialogRef.current?.close();
+                        close();
                       }}
                     >
                       {tag}
@@ -224,89 +194,85 @@ export function IconPreviewModal() {
               <div className="modal-controls-row">
                 <div className="seg-group">
                   <span>Style</span>
-                  <div className="segmented" role="group" aria-label="Modal icon style">
-                    {STYLE_OPTIONS.map((opt) => (
-                      <button
-                        key={opt.value}
-                        type="button"
-                        className={`seg-btn${controls.styleMode === opt.value ? ' active' : ''}`}
-                        onClick={() => setControls({ styleMode: opt.value })}
-                      >
-                        {controls.styleMode === opt.value && (
-                          <motion.span layoutId="modal-style-pill" className="seg-pill-bg" transition={SPRING_SNAPPY} />
-                        )}
-                        {opt.label}
-                      </button>
-                    ))}
-                  </div>
+                  <GlassTabs
+                    size="sm"
+                    aria-label="Modal icon style"
+                    value={controls.styleMode}
+                    onValueChange={(val) => setControls({ styleMode: val })}
+                    options={STYLE_OPTIONS}
+                    highlightClassName="bg-[#0A0A0A] text-white dark:bg-white dark:text-[#0A0A0A]"
+                  />
                 </div>
 
                 <div className="seg-group">
                   <span>Stroke</span>
-                  <div className="segmented" role="group" aria-label="Modal stroke width">
-                    {STROKE_OPTIONS.map((w) => (
-                      <button
-                        key={w}
-                        type="button"
-                        className={`seg-btn${controls.strokeWidth === w ? ' active' : ''}`}
-                        onClick={() => setControls({ strokeWidth: w })}
-                      >
-                        {controls.strokeWidth === w && (
-                          <motion.span layoutId="modal-stroke-pill" className="seg-pill-bg" transition={SPRING_SNAPPY} />
-                        )}
-                        {w}
-                      </button>
-                    ))}
-                  </div>
+                  <GlassTabs
+                    size="sm"
+                    aria-label="Modal stroke width"
+                    value={String(controls.strokeWidth)}
+                    onValueChange={(val) => setControls({ strokeWidth: Number(val) as StrokeWidthOption })}
+                    options={STROKE_OPTIONS}
+                    highlightClassName="bg-[#0A0A0A] text-white dark:bg-white dark:text-[#0A0A0A]"
+                  />
                 </div>
               </div>
 
-              <div className="modal-actions">
-                <button type="button" className="btn btn-secondary" onClick={handleCopySvg} autoFocus>
-                  <AnimatePresence mode="wait" initial={false}>
-                    <motion.svg
-                      key={copied ? 'check' : 'copy'}
-                      width="15"
-                      height="15"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.9"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      initial={{ scale: 0.6, opacity: 0 }}
-                      animate={{ scale: 1, opacity: 1 }}
-                      exit={{ scale: 0.6, opacity: 0 }}
-                      transition={SPRING_SNAPPY}
-                    >
-                      {copied ? (
-                        <path d="M20 6 9 17l-5-5" />
-                      ) : (
-                        <>
-                          <rect x="9" y="9" width="13" height="13" rx="2" />
-                          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-                        </>
-                      )}
-                    </motion.svg>
-                  </AnimatePresence>
-                  <span>{copied ? 'Copied SVG' : 'Copy SVG'}</span>
-                </button>
-
-                <button
-                  type="button"
-                  className="btn btn-primary"
-                  onClick={() => downloadSingleSvg(activeIcon)}
+              <div className="modal-actions gap-2.5">
+                <GlassButton
+                  size="md"
+                  material="tinted"
+                  className="bg-white text-[#0A0A0A] dark:bg-[#1B1B1B] dark:text-[#F5F5F5]"
+                  onClick={handleCopySvg}
+                  icon={
+                    <AnimatePresence mode="wait" initial={false}>
+                      <motion.svg
+                        key={copied ? 'check' : 'copy'}
+                        width="15"
+                        height="15"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.9"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        initial={{ scale: 0.6, opacity: 0 }}
+                        animate={{ scale: 1, opacity: 1 }}
+                        exit={{ scale: 0.6, opacity: 0 }}
+                        transition={SPRING_SNAPPY}
+                      >
+                        {copied ? (
+                          <path d="M20 6 9 17l-5-5" />
+                        ) : (
+                          <>
+                            <rect x="9" y="9" width="13" height="13" rx="2" />
+                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                          </>
+                        )}
+                      </motion.svg>
+                    </AnimatePresence>
+                  }
                 >
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" />
-                  </svg>
-                  <span>Download SVG</span>
-                </button>
+                  {copied ? 'Copied SVG' : 'Copy SVG'}
+                </GlassButton>
+
+                <GlassButton
+                  size="md"
+                  material="tinted"
+                  className="bg-[#0A0A0A] text-white dark:bg-white dark:text-[#0A0A0A]"
+                  onClick={() => downloadSingleSvg(activeIcon)}
+                  icon={
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" />
+                    </svg>
+                  }
+                >
+                  Download SVG
+                </GlassButton>
               </div>
             </div>
-          </motion.div>
+          </div>
         )}
-      </AnimatePresence>
-    </dialog>
+      </GlassDialogContent>
+    </GlassDialog>
   );
 }

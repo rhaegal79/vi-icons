@@ -2,29 +2,31 @@
    Vi Icons — Pure Monochrome Layout (No Sidebar)
    ========================================================================== */
 
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
 
-html {
-  scroll-behavior: smooth;
-}
+  html {
+    scroll-behavior: smooth;
+  }
 
-body {
-  margin: 0;
-  font-family: var(--font-sans);
-  background-color: var(--bg-page);
-  color: var(--text-primary);
-  -webkit-font-smoothing: antialiased;
-  min-height: 100vh;
-}
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+    background-color: var(--bg-page);
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
 
-button,
-input {
-  font-family: inherit;
-  color: inherit;
+  button,
+  input {
+    font-family: inherit;
+    color: inherit;
+  }
 }
 
 /* --------------------------------------------------------------------------
@@ -274,10 +276,64 @@ input {
   color: var(--text-muted);
 }
 
-/* Floating Radial Icon Mosaic */
+/* Floating Radial Icon Mosaic + Live Liquid Glass Stage */
 .hero-mosaic-wrap {
   display: flex;
   justify-content: flex-end;
+}
+
+.hero-glass-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.hero-engraving-bg {
+  position: absolute;
+  inset: -12px;
+  width: calc(100% + 24px);
+  height: calc(100% + 24px);
+  color: var(--text-strong);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.hero-engraving-rings {
+  transform-origin: 210px 140px;
+  animation: vi-engraving-drift 38s linear infinite;
+}
+
+@keyframes vi-engraving-drift {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.hero-live-glass-card {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 112px;
+  height: 112px;
+  z-index: 4;
+  color: var(--text-strong);
+}
+
+.modal-inner-glass {
+  padding: 8px;
+}
+
+.modal-close-glass {
+  position: absolute !important;
+  top: 4px;
+  right: 4px;
+  z-index: 10;
 }
 
 .hero-mosaic {

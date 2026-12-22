@@ -1,7 +1,12 @@
+@import 'tailwindcss';
+
+/* `dark:` follows <html data-theme="dark"> synced by IconExplorerContext */
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
 /* ==========================================================================
-   Vi Icons — Pure Monochrome Design Tokens (Zero Blue/Slate Cast)
-   Dark Mode: #0A0A0A / #111111 / #1F1F1F / #FFFFFF
-   Light Mode: #FAFAFA / #FFFFFF / #E5E5E5 / #0A0A0A
+   VI (Visual Intelligence) — Pure Monochrome Design Tokens
+   Dark Mode:  #0A0A0A / #111111 / #1F1F1F / #F5F5F5 / #8A8A8A
+   Light Mode: #FAFAFA / #FFFFFF / #E5E5E5 / #0A0A0A / #666666
    ========================================================================== */
 
 :root {
@@ -14,6 +19,31 @@
     color-scheme: light;
   }
 
+  /* Liquid Glass / Tailwind semantic tokens (Light Mode default) */
+  --background: #fafafa;
+  --foreground: #0a0a0a;
+  --muted: #f2f2f2;
+  --muted-foreground: #666666;
+  --faint: #737373;
+  --surface: #ffffff;
+  --stage: #f0f0f0;
+  --border: #e5e5e5;
+  --border-strong: #d4d4d4;
+  --ring: #0a0a0a;
+  --card: #ffffff;
+  --card-foreground: #0a0a0a;
+  --popover: #ffffff;
+  --popover-foreground: #0a0a0a;
+  --primary: #0a0a0a;
+  --primary-foreground: #ffffff;
+  --secondary: #f2f2f2;
+  --secondary-foreground: #0a0a0a;
+  --accent: #f2f2f2;
+  --accent-foreground: #0a0a0a;
+  --destructive: #dc2626;
+  --input: #d4d4d4;
+
+  /* VI Monochrome System Tokens */
   --bg-page: light-dark(#fafafa, #0a0a0a);
   --bg-surface: light-dark(#ffffff, #111111);
   --bg-surface-hover: light-dark(#f4f4f4, #161616);
@@ -53,4 +83,29 @@
   --radius-lg: 16px;
   --radius-modal: 20px;
   --radius-full: 9999px;
+}
+
+[data-theme='dark'] {
+  --background: #0a0a0a;
+  --foreground: #f5f5f5;
+  --muted: #141414;
+  --muted-foreground: #8a8a8a;
+  --faint: #6b6b6b;
+  --surface: #111111;
+  --stage: #141414;
+  --border: #1f1f1f;
+  --border-strong: #2e2e2e;
+  --ring: #ffffff;
+  --card: #111111;
+  --card-foreground: #f5f5f5;
+  --popover: #0f0f0f;
+  --popover-foreground: #f5f5f5;
+  --primary: #ffffff;
+  --primary-foreground: #0a0a0a;
+  --secondary: #141414;
+  --secondary-foreground: #f5f5f5;
+  --accent: #1a1a1a;
+  --accent-foreground: #f5f5f5;
+  --destructive: #ef4444;
+  --input: #262626;
 }

@@ -7,6 +7,7 @@ import {
   useIconExplorer
 } from '../context/IconExplorerContext';
 import { SPRING_SNAPPY } from '../lib/motion';
+import { GlassBadge, GlassButton } from '@/components/liquid-glass';
 
 export function TopHeader() {
   const { scheme, toggleTheme } = useIconExplorer();
@@ -21,6 +22,7 @@ export function TopHeader() {
             </svg>
           </span>
           <span>Vi Icons</span>
+          <GlassBadge>VI</GlassBadge>
         </a>
 
         <nav className="header-nav" aria-label="Main navigation">
@@ -41,10 +43,11 @@ export function TopHeader() {
           </a>
         </nav>
 
-        <div className="header-actions">
-          <button
-            type="button"
-            className="theme-btn"
+        <div className="header-actions gap-2">
+          <GlassButton
+            size="md"
+            material="tinted"
+            className="w-10 !px-0 bg-white text-[#0A0A0A] dark:bg-[#161616] dark:text-[#F5F5F5]"
             onClick={toggleTheme}
             aria-label={scheme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
             title={scheme === 'dark' ? 'Light mode' : 'Dark mode'}
@@ -73,11 +76,18 @@ export function TopHeader() {
                 )}
               </motion.svg>
             </AnimatePresence>
-          </button>
+          </GlassButton>
 
-          <a href={FIGMA_URL} target="_blank" rel="noreferrer" className="header-cta">
-            Open in Figma
-          </a>
+          <GlassButton
+            size="md"
+            material="tinted"
+            asChild
+            className="bg-[#0A0A0A] text-white dark:bg-white dark:text-[#0A0A0A]"
+          >
+            <a href={FIGMA_URL} target="_blank" rel="noreferrer">
+              Open in Figma
+            </a>
+          </GlassButton>
         </div>
       </div>
     </header>
