@@ -7,6 +7,7 @@ import {
   useIconExplorer
 } from '../context/IconExplorerContext';
 import { SPRING_SNAPPY } from '../lib/motion';
+import { ViTickerBadge } from './ViTickerBadge';
 
 export function TopHeader() {
   const { scheme, toggleTheme } = useIconExplorer();
@@ -21,6 +22,7 @@ export function TopHeader() {
             </svg>
           </span>
           <span>Vi Icons</span>
+          <ViTickerBadge />
         </a>
 
         <nav className="header-nav" aria-label="Main navigation">

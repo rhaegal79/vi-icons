@@ -170,13 +170,12 @@ export function DraggableSegmented<T extends string | number>({
           className={`seg-thumb${dragging ? ' dragging' : ''}`}
           animate={{
             x: thumbLeft,
-            width: activeRect.width,
-            scale: dragging ? 1.07 : 1
+            width: activeRect.width
           }}
           transition={
             dragging
-              ? { type: 'spring', stiffness: 720, damping: 42, mass: 0.4 }
-              : SPRING_SNAPPY
+              ? { type: 'spring', stiffness: 620, damping: 46, mass: 0.35 }
+              : { type: 'spring', stiffness: 380, damping: 34, mass: 0.75 }
           }
         />
       )}
