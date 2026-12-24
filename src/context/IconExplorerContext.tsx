@@ -129,15 +129,14 @@ export function IconExplorerProvider({ children }: { children: ReactNode }) {
 
   const filteredIcons = useMemo(() => {
     const q = query.trim().toLowerCase();
+    if (!q) return ALL_ICONS;
     return ALL_ICONS.filter((ic) => {
-      if (selectedCategory !== 'all' && ic.category !== selectedCategory) return false;
-      if (!q) return true;
       if (ic.name.toLowerCase().includes(q)) return true;
       if (ic.label.toLowerCase().includes(q)) return true;
       if (ic.categoryTitle.toLowerCase().includes(q)) return true;
       return ic.tags.some((t) => t.toLowerCase().includes(q));
     });
-  }, [query, selectedCategory]);
+  }, [query]);
 
   const groupedIcons = useMemo(() => {
     const map = new Map<string, { title: string; items: IconItem[] }>();

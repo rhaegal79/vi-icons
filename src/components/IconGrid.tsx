@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   FIGMA_URL,
@@ -69,6 +69,138 @@ export function IconGrid() {
 
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const searchRef = useRef<HTMLInputElement>(null);
+  const sentinelRef = useRef<HTMLDivElement>(null);
+  const dockWrapRef = useRef<HTMLElement>(null);
+  const railRef = useRef<HTMLDivElement>(null);
+  const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const programmaticScrollUntilRef = useRef<number>(0);
+  const selectedCategoryRef = useRef(selectedCategory);
+  selectedCategoryRef.current = selectedCategory;
+
+  const availableSlugs = useMemo(
+    () => new Set(groupedIcons.map((g) => g.slug)),
+    [groupedIcons]
+  );
+
+  const getStuckDockBottom = useCallback(() => {
+    const dock = dockWrapRef.current;
+    if (!dock) return 180;
+    const stuckTop = parseFloat(window.getComputedStyle(dock).top) || 76;
+    return stuckTop + dock.offsetHeight;
+  }, []);
+
+  // Keep active category tab centered horizontally inside .cat-rail without affecting vertical window scroll
+  useEffect(() => {
+    const rail = railRef.current;
+    const activeTab = tabRefs.current[selectedCategory];
+    if (!rail || !activeTab) return;
+    const targetLeft =
+      activeTab.offsetLeft - rail.clientWidth / 2 + activeTab.offsetWidth / 2;
+    rail.scrollTo({
+      left: Math.max(0, targetLeft),
+      behavior: 'smooth'
+    });
+  }, [selectedCategory]);
+
+  // Scroll-spy: update active category tab continuously as user scrolls through category sections
+  useEffect(() => {
+    if (groupedIcons.length === 0) return;
+
+    let rafId = 0;
+    const updateActiveFromScroll = () => {
+      rafId = 0;
+      if (performance.now() < programmaticScrollUntilRef.current) return;
+
+      const stuckBottom = getStuckDockBottom();
+      const triggerY = stuckBottom + 32;
+
+      const firstEl = document.getElementById(`cat-section-${groupedIcons[0].slug}`);
+      if (!firstEl) return;
+
+      const firstRect = firstEl.getBoundingClientRect();
+      let nextCat = 'all';
+
+      if (window.scrollY >= 40 && firstRect.top <= triggerY) {
+        const atPageBottom =
+          window.innerHeight + window.scrollY >=
+          document.documentElement.scrollHeight - 10;
+
+        if (atPageBottom) {
+          nextCat = groupedIcons[groupedIcons.length - 1].slug;
+        } else {
+          nextCat = groupedIcons[0].slug;
+          for (const group of groupedIcons) {
+            const el = document.getElementById(`cat-section-${group.slug}`);
+            if (!el) continue;
+            if (el.getBoundingClientRect().top <= triggerY) {
+              nextCat = group.slug;
+            } else {
+              break;
+            }
+          }
+        }
+      }
+
+      if (nextCat !== selectedCategoryRef.current) {
+        setSelectedCategory(nextCat);
+      }
+    };
+
+    const onScroll = () => {
+      if (rafId === 0) {
+        rafId = window.requestAnimationFrame(updateActiveFromScroll);
+      }
+    };
+
+    const unlockProgrammatic = () => {
+      programmaticScrollUntilRef.current = 0;
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    window.addEventListener('wheel', unlockProgrammatic, { passive: true });
+    window.addEventListener('touchmove', unlockProgrammatic, { passive: true });
+    window.addEventListener('scrollend', unlockProgrammatic, { passive: true });
+
+    updateActiveFromScroll();
+
+    return () => {
+      if (rafId !== 0) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      window.removeEventListener('wheel', unlockProgrammatic);
+      window.removeEventListener('touchmove', unlockProgrammatic);
+      window.removeEventListener('scrollend', unlockProgrammatic);
+    };
+  }, [groupedIcons, getStuckDockBottom, setSelectedCategory]);
+
+  const handleCategoryTabClick = (slug: string) => {
+    setSelectedCategory(slug);
+    programmaticScrollUntilRef.current = performance.now() + 700;
+
+    if (slug === 'all') {
+      const sentinel = sentinelRef.current;
+      if (sentinel) {
+        const sentinelDocTop = sentinel.getBoundingClientRect().top + window.scrollY;
+        window.scrollTo({
+          top: Math.max(0, sentinelDocTop - 92),
+          behavior: 'smooth'
+        });
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      return;
+    }
+
+    const sectionEl = document.getElementById(`cat-section-${slug}`);
+    if (!sectionEl) return;
+    const stuckBottom = getStuckDockBottom();
+    const sectionDocTop = sectionEl.getBoundingClientRect().top + window.scrollY;
+    window.scrollTo({
+      top: Math.max(0, sectionDocTop - stuckBottom - 16),
+      behavior: 'smooth'
+    });
+  };
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -177,7 +309,8 @@ export function IconGrid() {
       </section>
 
       {/* Unified Spotlight Command Dock */}
-      <section className="command-dock-wrap" id="library" aria-label="Search and filter icons">
+      <div ref={sentinelRef} aria-hidden="true" />
+      <section ref={dockWrapRef} className="command-dock-wrap" id="library" aria-label="Search and filter icons">
         <div className="command-dock">
           {/* Row 1: Command Search + Inline Morph Controls */}
           <div className="command-top">
@@ -236,13 +369,16 @@ export function IconGrid() {
           {/* Row 2: Single-Line Horizontal Category Rail + Live Count */}
           <div className="command-bottom">
             <div className="cat-rail-mask">
-              <div className="cat-rail" role="tablist" aria-label="Filter by category">
+              <div ref={railRef} className="cat-rail" role="tablist" aria-label="Browse by category">
                 <button
+                  ref={(el) => {
+                    tabRefs.current.all = el;
+                  }}
                   type="button"
                   role="tab"
                   aria-selected={selectedCategory === 'all'}
                   className={`cat-tab${selectedCategory === 'all' ? ' active' : ''}`}
-                  onClick={() => setSelectedCategory('all')}
+                  onClick={() => handleCategoryTabClick('all')}
                 >
                   {selectedCategory === 'all' && (
                     <motion.span layoutId="category-active-tab" className="cat-tab-indicator" transition={VI_ENTER} />
@@ -250,21 +386,28 @@ export function IconGrid() {
                   <span>All</span>
                 </button>
 
-                {categories.map((cat) => (
-                  <button
-                    key={cat.slug}
-                    type="button"
-                    role="tab"
-                    aria-selected={selectedCategory === cat.slug}
-                    className={`cat-tab${selectedCategory === cat.slug ? ' active' : ''}`}
-                    onClick={() => setSelectedCategory(cat.slug)}
-                  >
-                    {selectedCategory === cat.slug && (
-                      <motion.span layoutId="category-active-tab" className="cat-tab-indicator" transition={VI_ENTER} />
-                    )}
-                    <span>{cat.title}</span>
-                  </button>
-                ))}
+                {categories.map((cat) => {
+                  const hasItems = availableSlugs.has(cat.slug);
+                  return (
+                    <button
+                      key={cat.slug}
+                      ref={(el) => {
+                        tabRefs.current[cat.slug] = el;
+                      }}
+                      type="button"
+                      role="tab"
+                      disabled={!hasItems}
+                      aria-selected={selectedCategory === cat.slug}
+                      className={`cat-tab${selectedCategory === cat.slug ? ' active' : ''}`}
+                      onClick={() => handleCategoryTabClick(cat.slug)}
+                    >
+                      {selectedCategory === cat.slug && (
+                        <motion.span layoutId="category-active-tab" className="cat-tab-indicator" transition={VI_ENTER} />
+                      )}
+                      <span>{cat.title}</span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
@@ -302,6 +445,7 @@ export function IconGrid() {
           groupedIcons.map((group) => (
             <motion.section
               layout="position"
+              id={`cat-section-${group.slug}`}
               className="cat-section"
               key={group.slug}
               aria-labelledby={`cat-${group.slug}`}

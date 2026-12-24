@@ -703,6 +703,11 @@ input {
   transition-duration: var(--vi-dur-enter);
 }
 
+.cat-tab:disabled {
+  opacity: 0.32;
+  cursor: not-allowed;
+}
+
 .cat-tab-indicator {
   position: absolute;
   left: 12px;
