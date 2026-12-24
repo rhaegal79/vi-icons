@@ -4,6 +4,7 @@ import { TopHeader } from './components/TopHeader';
 import { IconGrid } from './components/IconGrid';
 import { IconPreviewModal } from './components/IconPreviewModal';
 import { Toast } from './components/Toast';
+import { VI_ENTER } from './lib/motion';
 
 function IconsPage() {
   const { toastMessage } = useIconExplorer();
@@ -20,7 +21,7 @@ function IconsPage() {
 
 export default function App() {
   return (
-    <MotionConfig reducedMotion="user">
+    <MotionConfig reducedMotion="user" transition={VI_ENTER}>
       <IconExplorerProvider>
         <IconsPage />
       </IconExplorerProvider>

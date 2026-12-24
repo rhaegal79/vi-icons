@@ -7,24 +7,26 @@ import {
 } from '../context/IconExplorerContext';
 import { buildIconSvgMarkup, MorphableIcon } from './MorphableIcon';
 import { DraggableSegmented } from './DraggableSegmented';
-import { SPRING_SNAPPY, TRANSITION_FAST } from '../lib/motion';
+import {
+  VI_DURATION_ENTER,
+  VI_DURATION_EXIT,
+  VI_EASE,
+  VI_ENTER,
+  createViLayerVariants
+} from '../lib/motion';
 import type { IconItem, IconSizeOption, IconStyleMode, StrokeWidthOption } from '../types/icon';
 
-const HERO_MOSAIC_IDS = [
+const HERO_RIBBON_IDS = [
   'navigation/home',
   'navigation/search',
-  'communication/bell',
-  'interface/heart',
-  'system/lock',
   'communication/mail',
-  'media/camera',
-  'system/fingerprint',
   'interface/calendar',
-  'system/user',
-  'interface/bookmark',
+  'system/settings',
+  'system/fingerprint',
+  'system/shield',
+  'system/globe',
   'communication/send',
-  'nature/sun',
-  'interface/sparkles',
+  'interface/heart',
   'development/code-square'
 ];
 
@@ -43,6 +45,9 @@ const SIZE_OPTIONS: { value: IconSizeOption; label: string }[] = [
   { value: 24, label: '24' },
   { value: 32, label: '32' }
 ];
+
+const GRID_CONTAINER_VARIANTS = createViLayerVariants('container', { y: 8 });
+const GRID_CONTENT_VARIANTS = createViLayerVariants('content', { y: 6 });
 
 export function IconGrid() {
   const {
@@ -79,9 +84,9 @@ export function IconGrid() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
-  const heroMosaicIcons = useMemo(() => {
+  const heroRibbonIcons = useMemo(() => {
     const byId = new Map(allIcons.map((i) => [i.id, i]));
-    return HERO_MOSAIC_IDS.map((id) => byId.get(id)).filter((x): x is IconItem => Boolean(x));
+    return HERO_RIBBON_IDS.map((id) => byId.get(id)).filter((x): x is IconItem => Boolean(x));
   }, [allIcons]);
 
   const handleQuickCopy = async (e: React.MouseEvent, ic: IconItem) => {
@@ -97,119 +102,128 @@ export function IconGrid() {
 
   return (
     <main className="page-shell">
-      {/* 2-Column Hero */}
-      <section className="hero">
-        <div>
-          <span className="hero-badge">
-            {allIcons.length} icons · {categories.length} categories
-          </span>
-          <h1 className="hero-title">Vi Icons</h1>
-          <p className="hero-desc">
-            {allIcons.length} icons in {categories.length} categories, drawn on a 24px grid with one consistent
-            stroke. Copy or download any icon as SVG, or use them directly in Figma.
-          </p>
-          <div className="hero-actions">
-            <a href={FIGMA_URL} target="_blank" rel="noreferrer" className="btn btn-primary btn-with-arrow">
-              <span className="btn-arrow-fill" aria-hidden="true" />
-              <span className="btn-arrow-label">Open Figma Library</span>
-              <span className="btn-arrow-circle" aria-hidden="true">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M5 12h14m-7-7 7 7-7 7" />
-                </svg>
-              </span>
-            </a>
+      {/* Centered Editorial Architectural Hero */}
+      <section className="hero-centered">
+        <span className="hero-anchor-line" aria-hidden="true" />
 
-            <a href={GITHUB_REPO_URL} target="_blank" rel="noreferrer" className="btn btn-secondary">
-              View on GitHub
-            </a>
+        <h1 className="hero-centered-title">
+          <strong>Vi Icons</strong> precision{' '}
+          <strong>live-stroke</strong> iconography crafted for modern interfaces.
+        </h1>
 
-            <button
-              type="button"
-              className="btn btn-secondary"
-              onClick={downloadAllZip}
-              disabled={downloadingAll}
-            >
-              <span>{downloadingAll ? 'Bundling…' : 'Download all'}</span>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" />
+        <p className="hero-centered-desc">
+          Built on a 24px optical grid with proportional stroke scaling and true SVG mask cutouts.
+          Copy, download, or sync straight into Figma.
+        </p>
+
+        <div className="hero-centered-actions">
+          <a href={FIGMA_URL} target="_blank" rel="noreferrer" className="btn btn-primary btn-with-arrow">
+            <span className="btn-arrow-fill" aria-hidden="true" />
+            <span className="btn-arrow-label">Open Figma Library</span>
+            <span className="btn-arrow-circle" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M5 12h14m-7-7 7 7-7 7" />
               </svg>
-            </button>
-          </div>
-          <p className="hero-license">Free for personal and commercial work under the MIT License.</p>
+            </span>
+          </a>
+
+          <a href={GITHUB_REPO_URL} target="_blank" rel="noreferrer" className="btn btn-secondary">
+            View on GitHub
+          </a>
+
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={downloadAllZip}
+            disabled={downloadingAll}
+          >
+            <span>{downloadingAll ? 'Bundling…' : 'Download all'}</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" />
+            </svg>
+          </button>
         </div>
 
-        <div className="hero-mosaic-wrap" aria-hidden="true">
-          <div className="hero-mosaic">
-            {heroMosaicIcons.map((ic, idx) => (
-              <button
-                key={ic.id}
-                type="button"
-                className={`mosaic-tile${idx === 7 ? ' featured' : ''}`}
-                tabIndex={-1}
-                onClick={() => setActiveIcon(ic)}
-                title={ic.label}
-              >
-                <MorphableIcon icon={ic} controls={controls} displaySize={22} />
-              </button>
+        {/* Interactive Slow-Scrolling Specimen Carousel (pauses on hover) */}
+        <div className="hero-ribbon-shell" aria-label="Featured icons carousel">
+          <div className="hero-ribbon-track">
+            {[0, 1].map((dup) => (
+              <div className="hero-ribbon-group" key={dup} aria-hidden={dup === 1}>
+                {heroRibbonIcons.map((ic) => (
+                  <button
+                    key={`${dup}-${ic.id}`}
+                    type="button"
+                    tabIndex={dup === 1 ? -1 : 0}
+                    className="ribbon-tile"
+                    onClick={() => setActiveIcon(ic)}
+                    title={`Inspect ${ic.label}`}
+                  >
+                    <MorphableIcon icon={ic} controls={controls} displaySize={22} />
+                    <span className="ribbon-tile-name">{ic.label}</span>
+                  </button>
+                ))}
+              </div>
             ))}
           </div>
         </div>
+
+        {/* Architectural Spec Telemetry Rail */}
+        <div className="hero-spec-rail" aria-hidden="true">
+          <span>24×24 ViewBox</span>
+          <span>1.0 – 2.0px Live Stroke</span>
+          <span>SVG Mask Cutouts</span>
+          <span>MIT License</span>
+        </div>
       </section>
 
-      {/* Inline Toolbar Row + Category Pills */}
-      <section className="toolbar-sticky" id="library" aria-label="Search and filter icons">
-        <div className="toolbar-row">
-          <div className="search-box">
-            <svg className="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <circle cx="11" cy="11" r="8" />
-              <path d="m21 21-4.35-4.35" />
-            </svg>
-            <input
-              ref={searchRef}
-              type="search"
-              className="search-input"
-              placeholder={`Search ${allIcons.length} icons...`}
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              aria-label="Search icons"
-            />
-            {query && (
-              <button
-                type="button"
-                className="search-clear"
-                onClick={() => setQuery('')}
-                aria-label="Clear search"
-              >
-                ×
-              </button>
-            )}
-          </div>
+      {/* Unified Spotlight Command Dock */}
+      <section className="command-dock-wrap" id="library" aria-label="Search and filter icons">
+        <div className="command-dock">
+          {/* Row 1: Command Search + Inline Morph Controls */}
+          <div className="command-top">
+            <div className="command-search">
+              <svg className="command-search-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8" />
+                <path d="m21 21-4.35-4.35" />
+              </svg>
+              <input
+                ref={searchRef}
+                type="search"
+                className="command-input"
+                placeholder={`Search ${allIcons.length} icons by name or synonym...`}
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                aria-label="Search icons"
+              />
+              {query ? (
+                <button
+                  type="button"
+                  className="command-clear"
+                  onClick={() => setQuery('')}
+                  aria-label="Clear search"
+                >
+                  Clear
+                </button>
+              ) : (
+                <span className="command-shortcut" aria-hidden="true">/</span>
+              )}
+            </div>
 
-          <div className="toolbar-controls">
-            <span className="toolbar-count">{filteredIcons.length} icons</span>
+            <div className="command-divider" aria-hidden="true" />
 
-            <div className="seg-group">
-              <span>Style</span>
+            <div className="command-morphs">
               <DraggableSegmented
                 ariaLabel="Icon style"
                 options={STYLE_OPTIONS}
                 value={controls.styleMode}
                 onChange={(val) => setControls({ styleMode: val })}
               />
-            </div>
-
-            <div className="seg-group">
-              <span>Stroke</span>
               <DraggableSegmented
                 ariaLabel="Stroke width"
                 options={STROKE_OPTIONS}
                 value={controls.strokeWidth}
                 onChange={(val) => setControls({ strokeWidth: val })}
               />
-            </div>
-
-            <div className="seg-group">
-              <span>Size</span>
               <DraggableSegmented
                 ariaLabel="Icon size"
                 options={SIZE_OPTIONS}
@@ -218,37 +232,44 @@ export function IconGrid() {
               />
             </div>
           </div>
-        </div>
 
-        <div className="category-pills" role="tablist" aria-label="Filter by category">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={selectedCategory === 'all'}
-            className={`cat-pill${selectedCategory === 'all' ? ' active' : ''}`}
-            onClick={() => setSelectedCategory('all')}
-          >
-            {selectedCategory === 'all' && (
-              <motion.span layoutId="category-active-pill" className="cat-pill-bg" transition={SPRING_SNAPPY} />
-            )}
-            All
-          </button>
+          {/* Row 2: Single-Line Horizontal Category Rail + Live Count */}
+          <div className="command-bottom">
+            <div className="cat-rail-mask">
+              <div className="cat-rail" role="tablist" aria-label="Filter by category">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={selectedCategory === 'all'}
+                  className={`cat-tab${selectedCategory === 'all' ? ' active' : ''}`}
+                  onClick={() => setSelectedCategory('all')}
+                >
+                  {selectedCategory === 'all' && (
+                    <motion.span layoutId="category-active-tab" className="cat-tab-indicator" transition={VI_ENTER} />
+                  )}
+                  <span>All</span>
+                </button>
 
-          {categories.map((cat) => (
-            <button
-              key={cat.slug}
-              type="button"
-              role="tab"
-              aria-selected={selectedCategory === cat.slug}
-              className={`cat-pill${selectedCategory === cat.slug ? ' active' : ''}`}
-              onClick={() => setSelectedCategory(cat.slug)}
-            >
-              {selectedCategory === cat.slug && (
-                <motion.span layoutId="category-active-pill" className="cat-pill-bg" transition={SPRING_SNAPPY} />
-              )}
-              {cat.title}
-            </button>
-          ))}
+                {categories.map((cat) => (
+                  <button
+                    key={cat.slug}
+                    type="button"
+                    role="tab"
+                    aria-selected={selectedCategory === cat.slug}
+                    className={`cat-tab${selectedCategory === cat.slug ? ' active' : ''}`}
+                    onClick={() => setSelectedCategory(cat.slug)}
+                  >
+                    {selectedCategory === cat.slug && (
+                      <motion.span layoutId="category-active-tab" className="cat-tab-indicator" transition={VI_ENTER} />
+                    )}
+                    <span>{cat.title}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <span className="command-count">{filteredIcons.length} results</span>
+          </div>
         </div>
       </section>
 
@@ -258,10 +279,10 @@ export function IconGrid() {
           <motion.div
             key="empty"
             className="empty-state"
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
-            transition={TRANSITION_FAST}
+            variants={GRID_CONTAINER_VARIANTS}
+            initial="hidden"
+            animate="visible"
+            exit="exit"
           >
             <p>
               No icons matched <strong>“{query}”</strong>.
@@ -284,10 +305,11 @@ export function IconGrid() {
               className="cat-section"
               key={group.slug}
               aria-labelledby={`cat-${group.slug}`}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={TRANSITION_FAST}
+              variants={GRID_CONTAINER_VARIANTS}
+              initial="hidden"
+              animate="visible"
+              exit="exit"
+              transition={VI_ENTER}
             >
               <div className="cat-section-head">
                 <h2 className="cat-title" id={`cat-${group.slug}`}>
@@ -296,7 +318,13 @@ export function IconGrid() {
                 <span className="cat-count">{group.items.length}</span>
               </div>
 
-              <div className="icon-grid">
+              <motion.div
+                className="icon-grid"
+                variants={GRID_CONTENT_VARIANTS}
+                initial="hidden"
+                animate="visible"
+                exit="exit"
+              >
                 {group.items.map((ic) => {
                   const isCopied = copiedId === ic.id;
                   return (
@@ -332,9 +360,16 @@ export function IconGrid() {
                             strokeLinecap="round"
                             strokeLinejoin="round"
                             initial={{ scale: 0.6, opacity: 0 }}
-                            animate={{ scale: 1, opacity: 1 }}
-                            exit={{ scale: 0.6, opacity: 0 }}
-                            transition={SPRING_SNAPPY}
+                            animate={{
+                              scale: 1,
+                              opacity: 1,
+                              transition: { duration: VI_DURATION_ENTER, ease: VI_EASE }
+                            }}
+                            exit={{
+                              scale: 0.6,
+                              opacity: 0,
+                              transition: { duration: VI_DURATION_EXIT, ease: VI_EASE }
+                            }}
                           >
                             {isCopied ? (
                               <path d="M20 6 9 17l-5-5" />
@@ -355,7 +390,7 @@ export function IconGrid() {
                     </div>
                   );
                 })}
-              </div>
+              </motion.div>
             </motion.section>
           ))
         )}

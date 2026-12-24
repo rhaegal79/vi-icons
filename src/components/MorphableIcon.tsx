@@ -116,7 +116,7 @@ export function MorphableIcon({ icon, controls, displaySize }: MorphableIconProp
 
       {/* Layer 1: Stroke State */}
       <g
-        className="vi-icon-layer"
+        className={`vi-icon-layer ${isFill ? 'vi-icon-layer--inactive' : 'vi-icon-layer--active'}`}
         style={{ opacity: isFill ? 0 : 1 }}
         fill="none"
         stroke="currentColor"
@@ -128,7 +128,10 @@ export function MorphableIcon({ icon, controls, displaySize }: MorphableIconProp
 
       {/* Layer 2: Masked-Cutout Fill State (container icons only) */}
       {fm.hasContainer && (
-        <g className="vi-icon-layer" style={{ opacity: isFill ? 1 : 0 }}>
+        <g
+          className={`vi-icon-layer ${isFill ? 'vi-icon-layer--active' : 'vi-icon-layer--inactive'}`}
+          style={{ opacity: isFill ? 1 : 0 }}
+        >
           <g
             fill="currentColor"
             stroke="currentColor"

@@ -1,6 +1,6 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
-import { motion } from 'framer-motion';
-import { SPRING_SNAPPY } from '../lib/motion';
+import { motion, useReducedMotion } from 'framer-motion';
+import { VI_ENTER } from '../lib/motion';
 
 export interface SegmentedOption<T extends string | number> {
   value: T;
@@ -33,6 +33,7 @@ export function DraggableSegmented<T extends string | number>({
   ariaLabel,
   role = 'group'
 }: DraggableSegmentedProps<T>) {
+  const prefersReduced = useReducedMotion();
   const trackRef = useRef<HTMLDivElement>(null);
   const btnRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const [rects, setRects] = useState<PillRect[]>([]);
@@ -173,9 +174,9 @@ export function DraggableSegmented<T extends string | number>({
             width: activeRect.width
           }}
           transition={
-            dragging
-              ? { type: 'spring', stiffness: 620, damping: 46, mass: 0.35 }
-              : { type: 'spring', stiffness: 380, damping: 34, mass: 0.75 }
+            dragging || prefersReduced
+              ? { duration: 0 }
+              : VI_ENTER
           }
         />
       )}

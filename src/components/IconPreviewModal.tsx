@@ -1,13 +1,22 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useIconExplorer } from '../context/IconExplorerContext';
 import { buildIconSvgMarkup, MorphableIcon } from './MorphableIcon';
 import { DraggableSegmented } from './DraggableSegmented';
-import { SPRING_SNAPPY, TRANSITION_FAST } from '../lib/motion';
+import {
+  VI_DURATION_ENTER,
+  VI_DURATION_EXIT,
+  VI_EASE,
+  createViLayerVariants
+} from '../lib/motion';
 import type { IconStyleMode, StrokeWidthOption } from '../types/icon';
 
-const PREVIEW_OPTIONS: { value: 'grid' | 'ui'; label: string }[] = [
-  { value: 'grid', label: 'Grid' },
+type StageTab = 'blueprint' | 'scale' | 'ui';
+type CodeTab = 'svg' | 'react' | 'mcp';
+
+const STAGE_OPTIONS: { value: StageTab; label: string }[] = [
+  { value: 'blueprint', label: 'Blueprint' },
+  { value: 'scale', label: 'Scale' },
   { value: 'ui', label: 'In UI' }
 ];
 const STYLE_OPTIONS: { value: IconStyleMode; label: string }[] = [
@@ -19,11 +28,40 @@ const STROKE_OPTIONS: { value: StrokeWidthOption; label: string }[] = [
   { value: 1.5, label: '1.5' },
   { value: 2, label: '2' }
 ];
+const CODE_OPTIONS: { value: CodeTab; label: string }[] = [
+  { value: 'svg', label: 'SVG' },
+  { value: 'react', label: 'React' },
+  { value: 'mcp', label: 'MCP' }
+];
+const SCALE_RAMP: { size: number; stroke: number }[] = [
+  { size: 16, stroke: 1 },
+  { size: 20, stroke: 1.25 },
+  { size: 24, stroke: 1.5 },
+  { size: 32, stroke: 2 },
+  { size: 40, stroke: 2.5 }
+];
+
+// Staggered 3-layer modal motion: Backdrop (0ms) -> Container (+40ms) -> Content (+80ms)
+const MODAL_BACKDROP_VARIANTS = createViLayerVariants('backdrop');
+const MODAL_CONTAINER_VARIANTS = createViLayerVariants('container', { y: 10, scale: 0.985 });
+const MODAL_CONTENT_VARIANTS = createViLayerVariants('content', { y: 6 });
+
+const STAGE_VIEW_ENTER = { duration: VI_DURATION_ENTER, ease: VI_EASE };
+const STAGE_VIEW_EXIT = { duration: VI_DURATION_EXIT, ease: VI_EASE };
+
+function toPascalCase(name: string) {
+  return name
+    .split(/[^a-zA-Z0-9]+/)
+    .filter(Boolean)
+    .map((part) => part[0].toUpperCase() + part.slice(1))
+    .join('');
+}
 
 export function IconPreviewModal() {
   const {
     activeIcon,
     setActiveIcon,
+    filteredIcons,
     controls,
     setControls,
     setQuery,
@@ -33,258 +71,373 @@ export function IconPreviewModal() {
   } = useIconExplorer();
 
   const [copied, setCopied] = useState(false);
-  const [previewMode, setPreviewMode] = useState<'grid' | 'ui'>('grid');
+  const [stageTab, setStageTab] = useState<StageTab>('blueprint');
+  const [codeTab, setCodeTab] = useState<CodeTab>('svg');
+  const [invertStage, setInvertStage] = useState(false);
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const activeIconRef = useRef(activeIcon);
+  activeIconRef.current = activeIcon;
 
+  const requestClose = useCallback(() => {
+    setActiveIcon(null);
+  }, [setActiveIcon]);
+
+  const activeIndex = useMemo(() => {
+    if (!activeIcon) return -1;
+    return filteredIcons.findIndex((ic) => ic.id === activeIcon.id);
+  }, [activeIcon, filteredIcons]);
+
+  const stepIcon = useCallback(
+    (delta: number) => {
+      if (filteredIcons.length === 0 || activeIndex < 0) return;
+      const nextIdx = (activeIndex + delta + filteredIcons.length) % filteredIcons.length;
+      setActiveIcon(filteredIcons[nextIdx]);
+      setCopied(false);
+    },
+    [activeIndex, filteredIcons, setActiveIcon]
+  );
+
+  // Open <dialog> immediately when activeIcon arrives; defer dialog.close() to AnimatePresence onExitComplete so the 140ms exit plays cleanly
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
-    if (activeIcon) {
-      if (!dialog.open) dialog.showModal();
-    } else if (dialog.open) {
-      dialog.close();
+    if (activeIcon && !dialog.open) {
+      dialog.showModal();
     }
   }, [activeIcon]);
 
+  // ArrowLeft / ArrowRight navigation while modal is open
   useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog || 'closedBy' in HTMLDialogElement.prototype) return;
-    const isOutside = (e: PointerEvent) => {
-      const r = dialog.getBoundingClientRect();
-      return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
-    };
-    let pressedOutside = false;
-    const onDown = (e: PointerEvent) => {
-      pressedOutside = isOutside(e);
-    };
-    const onUp = (e: PointerEvent) => {
-      if (pressedOutside && isOutside(e)) dialog.close();
-    };
-    dialog.addEventListener('pointerdown', onDown);
-    dialog.addEventListener('pointerup', onUp);
-    return () => {
-      dialog.removeEventListener('pointerdown', onDown);
-      dialog.removeEventListener('pointerup', onUp);
-    };
-  }, []);
-
-  const handleCopySvg = async () => {
     if (!activeIcon) return;
-    const svg = buildIconSvgMarkup(activeIcon, controls);
-    await navigator.clipboard.writeText(svg);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        stepIcon(-1);
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        stepIcon(1);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [activeIcon, stepIcon]);
+
+  const codeSnippet = useMemo(() => {
+    if (!activeIcon) return '';
+    if (codeTab === 'svg') {
+      return buildIconSvgMarkup(activeIcon, controls);
+    }
+    if (codeTab === 'react') {
+      const compName = `${toPascalCase(activeIcon.name)}Icon`;
+      return `import { ${compName} } from '@vi/icons';\n\n<${compName}\n  size={${controls.size}}\n  strokeWidth={${controls.strokeWidth}}\n  variant="${controls.styleMode}"\n/>`;
+    }
+    return `get_icon("${activeIcon.id}", {\n  style: "${controls.styleMode}",\n  strokeWidth: ${controls.strokeWidth},\n  size: ${controls.size}\n})`;
+  }, [activeIcon, controls, codeTab]);
+
+  const handleCopyCode = async () => {
+    if (!activeIcon) return;
+    await navigator.clipboard.writeText(codeSnippet);
     setCopied(true);
-    showToast(`Copied ${activeIcon.label} SVG`);
+    const labelMap: Record<CodeTab, string> = { svg: 'SVG', react: 'React JSX', mcp: 'MCP call' };
+    showToast(`Copied ${activeIcon.label} ${labelMap[codeTab]}`);
     window.setTimeout(() => setCopied(false), 1500);
   };
 
   return (
     <dialog
       ref={dialogRef}
-      className="icon-modal"
+      className="icon-modal studio-modal"
       aria-labelledby="icon-modal-title"
-      {...({ closedby: 'any' } as Record<string, string>)}
+      onCancel={(e) => {
+        e.preventDefault();
+        requestClose();
+      }}
       onClose={() => {
         if (dialogRef.current) dialogRef.current.returnValue = '';
-        setActiveIcon(null);
+        if (activeIconRef.current) setActiveIcon(null);
         setCopied(false);
-        setPreviewMode('grid');
+        setStageTab('blueprint');
+        setInvertStage(false);
       }}
     >
-      <AnimatePresence>
+      <AnimatePresence
+        onExitComplete={() => {
+          if (!activeIconRef.current && dialogRef.current?.open) {
+            dialogRef.current.close();
+          }
+        }}
+      >
         {activeIcon && (
-          <motion.div
-            key={activeIcon.id}
-            className="modal-inner"
-            initial={{ opacity: 0, scale: 0.96 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.96 }}
-            transition={SPRING_SNAPPY}
-          >
-            <button
-              type="button"
-              className="modal-close"
-              onClick={() => dialogRef.current?.close()}
-              aria-label="Close modal"
+          <div key="studio-modal-layers" className="studio-modal-viewport">
+            {/* Layer 1 (0ms): Modal Backdrop */}
+            <motion.div
+              className="studio-modal-backdrop"
+              aria-hidden="true"
+              onClick={requestClose}
+              variants={MODAL_BACKDROP_VARIANTS}
+              initial="hidden"
+              animate="visible"
+              exit="exit"
+            />
+
+            {/* Layer 2 (+40ms): Modal Container */}
+            <motion.div
+              className="studio-modal-container"
+              variants={MODAL_CONTAINER_VARIANTS}
+              initial="hidden"
+              animate="visible"
+              exit="exit"
             >
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M18 6 6 18M6 6l12 12" />
-              </svg>
-            </button>
+              {/* Layer 3 (+80ms): Modal Content */}
+              <motion.div
+                className="studio-shell"
+                variants={MODAL_CONTENT_VARIANTS}
+                initial="hidden"
+                animate="visible"
+                exit="exit"
+              >
+                {/* Top Architectural Bar */}
+                <header className="studio-topbar">
+                  <div className="studio-title-group">
+                    <span className="modal-cat-pill">{activeIcon.categoryTitle}</span>
+                    <h1 className="studio-title" id="icon-modal-title">
+                      {activeIcon.label}
+                    </h1>
+                    <code className="studio-token-path">
+                      icon/{controls.styleMode === 'fill' ? 'filled' : 'outline'}/{activeIcon.id}
+                    </code>
+                  </div>
 
-            <div className="modal-left-col">
-              <div className="modal-preview-box">
-                <div className="modal-preview-tabs">
-                  <DraggableSegmented
-                    role="tablist"
-                    ariaLabel="Preview mode"
-                    options={PREVIEW_OPTIONS}
-                    value={previewMode}
-                    onChange={setPreviewMode}
-                  />
-                </div>
-
-                <AnimatePresence mode="wait" initial={false}>
-                  {previewMode === 'grid' ? (
-                    <motion.div
-                      key="grid"
-                      className="modal-pixel-grid"
-                      initial={{ opacity: 0, scale: 0.96 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0, scale: 0.96 }}
-                      transition={TRANSITION_FAST}
-                    >
-                      <MorphableIcon icon={activeIcon} controls={controls} displaySize={112} />
-                    </motion.div>
-                  ) : (
-                    <motion.div
-                      key="ui"
-                      className="modal-in-ui"
-                      initial={{ opacity: 0, y: 6 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -6 }}
-                      transition={TRANSITION_FAST}
-                      aria-label="Real-world UI context preview"
-                    >
-                      <div className="in-ui-btn-row">
-                        <span className="in-ui-btn in-ui-btn-primary">
-                          <MorphableIcon icon={activeIcon} controls={controls} displaySize={15} />
-                          <span>Continue</span>
-                        </span>
-                        <span className="in-ui-btn in-ui-btn-secondary">
-                          <MorphableIcon icon={activeIcon} controls={controls} displaySize={15} />
-                          <span>Action</span>
-                        </span>
+                  <div className="studio-nav-actions">
+                    {filteredIcons.length > 1 && (
+                      <div className="studio-stepper" role="group" aria-label="Browse icons">
+                        <button
+                          type="button"
+                          className="studio-icon-btn"
+                          onClick={() => stepIcon(-1)}
+                          aria-label="Previous icon"
+                          title="Previous (←)"
+                        >
+                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="m15 18-6-6 6-6" />
+                          </svg>
+                        </button>
+                        <button
+                          type="button"
+                          className="studio-icon-btn"
+                          onClick={() => stepIcon(1)}
+                          aria-label="Next icon"
+                          title="Next (→)"
+                        >
+                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="m9 18 6-6-6-6" />
+                          </svg>
+                        </button>
                       </div>
+                    )}
 
-                      <div className="in-ui-nav-item">
-                        <span className="in-ui-nav-left">
-                          <MorphableIcon icon={activeIcon} controls={controls} displaySize={16} />
-                          <span>{activeIcon.label}</span>
-                        </span>
-                        <span className="in-ui-kbd">⌘K</span>
-                      </div>
-
-                      <div className="in-ui-badge-row">
-                        <span className="in-ui-badge">
-                          <MorphableIcon icon={activeIcon} controls={controls} displaySize={13} />
-                          <span>{activeIcon.categoryTitle}</span>
-                        </span>
-                        <span className="in-ui-badge in-ui-badge-muted">
-                          <MorphableIcon icon={activeIcon} controls={controls} displaySize={13} />
-                          <span>{controls.styleMode === 'fill' ? 'Fill' : `${controls.strokeWidth}px`}</span>
-                        </span>
-                      </div>
-
-                      <div className="in-ui-input">
-                        <MorphableIcon icon={activeIcon} controls={controls} displaySize={15} />
-                        <span>Search {activeIcon.category}…</span>
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
-            </div>
-
-            <div className="modal-meta">
-              <span className="modal-cat-pill">{activeIcon.categoryTitle}</span>
-              <h1 className="modal-title" id="icon-modal-title">
-                {activeIcon.label}
-              </h1>
-              <p className="modal-desc">
-                icon/{controls.styleMode === 'fill' ? 'filled' : 'outline'}/{activeIcon.id}
-              </p>
-
-              <div>
-                <div className="modal-field-label">Use it for</div>
-                <p className="modal-usage-text">{activeIcon.usage}</p>
-              </div>
-
-              <div>
-                <div className="modal-field-label">Tags</div>
-                <div className="tag-list">
-                  {activeIcon.tags.slice(0, 8).map((tag) => (
                     <button
-                      key={tag}
                       type="button"
-                      className="tag-chip"
-                      onClick={() => {
-                        setQuery(tag);
-                        setSelectedCategory('all');
-                        dialogRef.current?.close();
-                      }}
+                      className="studio-icon-btn"
+                      onClick={requestClose}
+                      aria-label="Close modal"
+                      title="Close (Esc)"
                     >
-                      {tag}
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M18 6 6 18M6 6l12 12" />
+                      </svg>
                     </button>
-                  ))}
-                </div>
-              </div>
+                  </div>
+                </header>
 
-              <div className="modal-controls-row">
-                <div className="seg-group">
-                  <span>Style</span>
-                  <DraggableSegmented
-                    ariaLabel="Modal icon style"
-                    options={STYLE_OPTIONS}
-                    value={controls.styleMode}
-                    onChange={(val) => setControls({ styleMode: val })}
-                  />
-                </div>
+                {/* Full-Width Interactive Studio Stage */}
+                <section className={`studio-stage${invertStage ? ' inverted' : ''}`} aria-label="Icon preview stage">
+                  <div className="studio-stage-bar">
+                    <DraggableSegmented
+                      role="tablist"
+                      ariaLabel="Stage view"
+                      options={STAGE_OPTIONS}
+                      value={stageTab}
+                      onChange={setStageTab}
+                    />
 
-                <div className="seg-group">
-                  <span>Stroke</span>
-                  <DraggableSegmented
-                    ariaLabel="Modal stroke width"
-                    options={STROKE_OPTIONS}
-                    value={controls.strokeWidth}
-                    onChange={(val) => setControls({ strokeWidth: val })}
-                  />
-                </div>
-              </div>
+                    <div className="studio-stage-controls">
+                      <DraggableSegmented
+                        ariaLabel="Modal icon style"
+                        options={STYLE_OPTIONS}
+                        value={controls.styleMode}
+                        onChange={(val) => setControls({ styleMode: val })}
+                      />
+                      <DraggableSegmented
+                        ariaLabel="Modal stroke width"
+                        options={STROKE_OPTIONS}
+                        value={controls.strokeWidth}
+                        onChange={(val) => setControls({ strokeWidth: val })}
+                      />
+                      <button
+                        type="button"
+                        className={`studio-invert-btn${invertStage ? ' active' : ''}`}
+                        onClick={() => setInvertStage((v) => !v)}
+                        aria-pressed={invertStage}
+                        title="Invert preview surface"
+                      >
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <circle cx="12" cy="12" r="9" />
+                          <path d="M12 3v18" />
+                        </svg>
+                        <span>Surface</span>
+                      </button>
+                    </div>
+                  </div>
 
-              <div className="modal-actions">
-                <button type="button" className="btn btn-secondary" onClick={handleCopySvg} autoFocus>
-                  <AnimatePresence mode="wait" initial={false}>
-                    <motion.svg
-                      key={copied ? 'check' : 'copy'}
-                      width="15"
-                      height="15"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.9"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      initial={{ scale: 0.6, opacity: 0 }}
-                      animate={{ scale: 1, opacity: 1 }}
-                      exit={{ scale: 0.6, opacity: 0 }}
-                      transition={SPRING_SNAPPY}
-                    >
-                      {copied ? (
-                        <path d="M20 6 9 17l-5-5" />
-                      ) : (
-                        <>
-                          <rect x="9" y="9" width="13" height="13" rx="2" />
-                          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-                        </>
+                  <div className="studio-stage-canvas">
+                    <AnimatePresence mode="wait" initial={false}>
+                      {stageTab === 'blueprint' && (
+                        <motion.div
+                          key="blueprint"
+                          className="studio-blueprint"
+                          initial={{ opacity: 0, scale: 0.96 }}
+                          animate={{ opacity: 1, scale: 1, transition: STAGE_VIEW_ENTER }}
+                          exit={{ opacity: 0, scale: 0.96, transition: STAGE_VIEW_EXIT }}
+                        >
+                          <div className="blueprint-frame">
+                            <svg className="blueprint-guides" viewBox="0 0 192 192" fill="none" aria-hidden="true">
+                              <rect x="16" y="16" width="160" height="160" stroke="currentColor" strokeDasharray="3 3" opacity="0.22" />
+                              <circle cx="96" cy="96" r="80" stroke="currentColor" opacity="0.14" />
+                              <rect x="24" y="24" width="144" height="144" rx="12" stroke="currentColor" opacity="0.12" />
+                              <line x1="16" y1="16" x2="176" y2="176" stroke="currentColor" opacity="0.10" />
+                              <line x1="176" y1="16" x2="16" y2="176" stroke="currentColor" opacity="0.10" />
+                            </svg>
+                            <MorphableIcon icon={activeIcon} controls={controls} displaySize={112} />
+                          </div>
+                          <div className="blueprint-meta">
+                            <span>24×24 viewBox</span>
+                            <span>2px trim</span>
+                            <span>{controls.styleMode === 'fill' ? 'SVG <mask> fill' : `${controls.strokeWidth}px live stroke`}</span>
+                          </div>
+                        </motion.div>
                       )}
-                    </motion.svg>
-                  </AnimatePresence>
-                  <span>{copied ? 'Copied SVG' : 'Copy SVG'}</span>
-                </button>
 
-                <button
-                  type="button"
-                  className="btn btn-primary"
-                  onClick={() => downloadSingleSvg(activeIcon)}
-                >
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" />
-                  </svg>
-                  <span>Download SVG</span>
-                </button>
-              </div>
-            </div>
-          </motion.div>
+                      {stageTab === 'scale' && (
+                        <motion.div
+                          key="scale"
+                          className="studio-scale-ramp"
+                          initial={{ opacity: 0, y: 6 }}
+                          animate={{ opacity: 1, y: 0, transition: STAGE_VIEW_ENTER }}
+                          exit={{ opacity: 0, y: -4, transition: STAGE_VIEW_EXIT }}
+                        >
+                          {SCALE_RAMP.map((step) => (
+                            <div key={step.size} className="scale-card">
+                              <div className="scale-glyph">
+                                <MorphableIcon
+                                  icon={activeIcon}
+                                  controls={{ ...controls, strokeWidth: step.stroke as StrokeWidthOption }}
+                                  displaySize={step.size}
+                                />
+                              </div>
+                              <span className="scale-size">{step.size}px</span>
+                              <span className="scale-stroke">{controls.styleMode === 'fill' ? 'Fill' : `${step.stroke}px`}</span>
+                            </div>
+                          ))}
+                        </motion.div>
+                      )}
+
+                      {stageTab === 'ui' && (
+                        <motion.div
+                          key="ui"
+                          className="studio-in-ui"
+                          initial={{ opacity: 0, y: 6 }}
+                          animate={{ opacity: 1, y: 0, transition: STAGE_VIEW_ENTER }}
+                          exit={{ opacity: 0, y: -4, transition: STAGE_VIEW_EXIT }}
+                        >
+                          <div className="in-ui-btn-row">
+                            <span className="in-ui-btn in-ui-btn-primary">
+                              <MorphableIcon icon={activeIcon} controls={controls} displaySize={15} />
+                              <span>Continue</span>
+                            </span>
+                            <span className="in-ui-btn in-ui-btn-secondary">
+                              <MorphableIcon icon={activeIcon} controls={controls} displaySize={15} />
+                              <span>Action</span>
+                            </span>
+                          </div>
+                          <div className="in-ui-nav-item">
+                            <span className="in-ui-nav-left">
+                              <MorphableIcon icon={activeIcon} controls={controls} displaySize={16} />
+                              <span>{activeIcon.label}</span>
+                            </span>
+                            <span className="in-ui-kbd">⌘K</span>
+                          </div>
+                          <div className="in-ui-input">
+                            <MorphableIcon icon={activeIcon} controls={controls} displaySize={15} />
+                            <span>Search {activeIcon.category}…</span>
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                </section>
+
+                {/* Bottom 2-Column Workbench Dock */}
+                <footer className="studio-dock">
+                  <div className="studio-dock-info">
+                    <div>
+                      <div className="modal-field-label">Use it for</div>
+                      <p className="modal-usage-text">{activeIcon.usage}</p>
+                    </div>
+
+                    <div>
+                      <div className="modal-field-label">Related tags</div>
+                      <div className="tag-list">
+                        {activeIcon.tags.slice(0, 8).map((tag) => (
+                          <button
+                            key={tag}
+                            type="button"
+                            className="tag-chip"
+                            onClick={() => {
+                              setQuery(tag);
+                              setSelectedCategory('all');
+                              requestClose();
+                            }}
+                          >
+                            {tag}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="studio-dock-export">
+                    <div className="studio-code-head">
+                      <DraggableSegmented
+                        ariaLabel="Code format"
+                        options={CODE_OPTIONS}
+                        value={codeTab}
+                        onChange={(val) => {
+                          setCodeTab(val);
+                          setCopied(false);
+                        }}
+                      />
+                      <div className="studio-export-btns">
+                        <button type="button" className="btn btn-primary studio-btn-sm" onClick={handleCopyCode} autoFocus>
+                          <span>{copied ? 'Copied' : `Copy ${codeTab.toUpperCase()}`}</span>
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn-secondary studio-btn-sm"
+                          onClick={() => downloadSingleSvg(activeIcon)}
+                        >
+                          <span>Download .svg</span>
+                        </button>
+                      </div>
+                    </div>
+                    <pre className="studio-code-box">
+                      <code>{codeSnippet}</code>
+                    </pre>
+                  </div>
+                </footer>
+              </motion.div>
+            </motion.div>
+          </div>
         )}
       </AnimatePresence>
     </dialog>

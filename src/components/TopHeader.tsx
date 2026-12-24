@@ -6,7 +6,7 @@ import {
   PORTFOLIO_URL,
   useIconExplorer
 } from '../context/IconExplorerContext';
-import { SPRING_SNAPPY } from '../lib/motion';
+import { VI_DURATION_ENTER, VI_DURATION_EXIT, VI_EASE } from '../lib/motion';
 
 export function TopHeader() {
   const { scheme, toggleTheme } = useIconExplorer();
@@ -62,9 +62,18 @@ export function TopHeader() {
                 strokeLinejoin="round"
                 aria-hidden="true"
                 initial={{ rotate: -45, scale: 0.7, opacity: 0 }}
-                animate={{ rotate: 0, scale: 1, opacity: 1 }}
-                exit={{ rotate: 45, scale: 0.7, opacity: 0 }}
-                transition={SPRING_SNAPPY}
+                animate={{
+                  rotate: 0,
+                  scale: 1,
+                  opacity: 1,
+                  transition: { duration: VI_DURATION_ENTER, ease: VI_EASE }
+                }}
+                exit={{
+                  rotate: 45,
+                  scale: 0.7,
+                  opacity: 0,
+                  transition: { duration: VI_DURATION_EXIT, ease: VI_EASE }
+                }}
               >
                 {scheme === 'dark' ? (
                   <path d="M12 3v2m0 14v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M3 12h2m14 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z" />

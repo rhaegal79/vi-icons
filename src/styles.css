@@ -39,6 +39,10 @@
 
   --font-sans: 'Satoshi', -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --vi-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --vi-dur-enter: 220ms;
+  --vi-dur-exit: 140ms;
 }
 
 *,
@@ -113,13 +117,14 @@ input {
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  transition: background var(--vi-dur-exit) var(--vi-ease), color var(--vi-dur-exit) var(--vi-ease), border-color var(--vi-dur-exit) var(--vi-ease);
 }
 
 .theme-toggle:hover {
   background: var(--bg-surface-hover);
   color: var(--text-primary);
   border-color: var(--border-strong);
+  transition-duration: var(--vi-dur-enter);
 }
 
 /* Hero */
@@ -198,7 +203,12 @@ input {
   cursor: pointer;
   text-decoration: none;
   border: 1px solid transparent;
-  transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+  transition: transform var(--vi-dur-exit) var(--vi-ease), background var(--vi-dur-exit) var(--vi-ease), border-color var(--vi-dur-exit) var(--vi-ease);
+}
+
+.btn:hover,
+.btn:active {
+  transition-duration: var(--vi-dur-enter);
 }
 
 .btn:active {
@@ -257,13 +267,14 @@ input {
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: transform 0.15s ease, background 0.15s ease, color 0.15s ease;
+  transition: transform var(--vi-dur-exit) var(--vi-ease), background var(--vi-dur-exit) var(--vi-ease), color var(--vi-dur-exit) var(--vi-ease);
 }
 
 .mosaic-tile:hover {
   background: var(--bg-surface-hover);
   color: var(--text-primary);
   transform: translateY(-2px);
+  transition-duration: var(--vi-dur-enter);
 }
 
 .mosaic-tile.featured {
@@ -319,12 +330,13 @@ input {
   color: var(--text-primary);
   font-size: 14px;
   outline: none;
-  transition: border-color 0.15s ease, background 0.15s ease;
+  transition: border-color var(--vi-dur-exit) var(--vi-ease), background var(--vi-dur-exit) var(--vi-ease);
 }
 
 .search-input:focus {
   border-color: var(--border-strong);
   background: var(--bg-surface);
+  transition-duration: var(--vi-dur-enter);
 }
 
 .search-clear {
@@ -389,16 +401,18 @@ input {
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease;
+  transition: background var(--vi-dur-exit) var(--vi-ease), color var(--vi-dur-exit) var(--vi-ease);
 }
 
 .seg-btn:hover {
   color: var(--text-primary);
+  transition-duration: var(--vi-dur-enter);
 }
 
 .seg-btn.active {
   background: var(--bg-brand);
   color: var(--text-on-brand);
+  transition-duration: var(--vi-dur-enter);
 }
 
 /* Category Pills */
@@ -417,19 +431,21 @@ input {
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  transition: background var(--vi-dur-exit) var(--vi-ease), color var(--vi-dur-exit) var(--vi-ease), border-color var(--vi-dur-exit) var(--vi-ease);
 }
 
 .cat-pill:hover {
   background: var(--bg-secondary);
   color: var(--text-primary);
   border-color: var(--border-strong);
+  transition-duration: var(--vi-dur-enter);
 }
 
 .cat-pill.active {
   background: var(--bg-brand);
   color: var(--text-on-brand);
   border-color: var(--bg-brand);
+  transition-duration: var(--vi-dur-enter);
 }
 
 /* Category Sections & Icon Grid */
@@ -479,13 +495,14 @@ input {
   background: var(--bg-secondary);
   color: var(--text-primary);
   cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease, transform 0.14s ease;
+  transition: background var(--vi-dur-exit) var(--vi-ease), border-color var(--vi-dur-exit) var(--vi-ease), transform var(--vi-dur-exit) var(--vi-ease);
 }
 
 .icon-card:hover {
   background: var(--bg-surface-hover);
   border-color: var(--border-strong);
   transform: translateY(-2px);
+  transition-duration: var(--vi-dur-enter);
 }
 
 .icon-card-label {
@@ -675,13 +692,14 @@ dialog.icon-dialog::backdrop {
   font-size: 12px;
   font-weight: 500;
   cursor: pointer;
-  transition: background 0.12s ease, color 0.12s ease;
+  transition: background var(--vi-dur-exit) var(--vi-ease), color var(--vi-dur-exit) var(--vi-ease);
 }
 
 .tag-chip:hover {
   background: var(--bg-brand);
   color: var(--text-on-brand);
   border-color: var(--bg-brand);
+  transition-duration: var(--vi-dur-enter);
 }
 
 .dialog-controls-row {
