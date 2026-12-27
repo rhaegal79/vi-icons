@@ -7,9 +7,19 @@ import {
   useIconExplorer
 } from '../context/IconExplorerContext';
 import { VI_DURATION_ENTER, VI_DURATION_EXIT, VI_EASE } from '../lib/motion';
+import type { IconTabId } from '../types/icon';
 
 export function TopHeader() {
-  const { scheme, toggleTheme } = useIconExplorer();
+  const { scheme, toggleTheme, activeTab, setActiveTab } = useIconExplorer();
+
+  const jumpToTab = (tab: IconTabId) => {
+    setActiveTab(tab);
+    const el = document.getElementById('library');
+    if (el) {
+      const top = el.getBoundingClientRect().top + window.scrollY - 76;
+      window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+    }
+  };
 
   return (
     <header className="site-header">
@@ -24,9 +34,20 @@ export function TopHeader() {
         </a>
 
         <nav className="header-nav" aria-label="Main navigation">
-          <a href="#library" className="nav-link active">
-            Icons
-          </a>
+          <button
+            type="button"
+            className={`nav-link nav-link-btn${activeTab === 'ui' ? ' active' : ''}`}
+            onClick={() => jumpToTab('ui')}
+          >
+            UI Icons
+          </button>
+          <button
+            type="button"
+            className={`nav-link nav-link-btn${activeTab !== 'ui' ? ' active' : ''}`}
+            onClick={() => jumpToTab(activeTab === 'ui' ? 'file-types' : activeTab)}
+          >
+            Other Sets
+          </button>
           <a href={FIGMA_URL} target="_blank" rel="noreferrer" className="nav-link">
             Figma
           </a>

@@ -3,6 +3,7 @@ import { IconExplorerProvider, useIconExplorer } from './context/IconExplorerCon
 import { TopHeader } from './components/TopHeader';
 import { IconGrid } from './components/IconGrid';
 import { IconPreviewModal } from './components/IconPreviewModal';
+import { OtherAssetModal } from './components/OtherAssetModal';
 import { Toast } from './components/Toast';
 import { VI_ENTER } from './lib/motion';
 
@@ -14,6 +15,7 @@ function IconsPage() {
       <TopHeader />
       <IconGrid />
       <IconPreviewModal />
+      <OtherAssetModal />
       <Toast message={toastMessage} />
     </>
   );

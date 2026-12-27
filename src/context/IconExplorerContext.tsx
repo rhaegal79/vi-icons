@@ -1,8 +1,16 @@
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import JSZip from 'jszip';
 import iconsData from '../data/icons.json';
+import { getAssetVariantSvg, OTHER_COLLECTION_CONFIGS } from '../data/collections';
 import { buildIconSvgMarkup } from '../components/MorphableIcon';
-import type { CategoryInfo, IconControlsState, IconItem } from '../types/icon';
+import type {
+  CategoryInfo,
+  IconControlsState,
+  IconItem,
+  IconTabId,
+  OtherIconAsset,
+  OtherIconTabId
+} from '../types/icon';
 
 export const FIGMA_URL =
   'https://www.figma.com/design/bvsUSCCHjHugSou93igOWZ/TC-%7C--Design-System?node-id=0-1&t=Nzk0ymgWe93XDgQY-1';
@@ -12,19 +20,26 @@ export const BOOK_URL = 'https://itsarsham.com/book';
 
 export const CATEGORY_ORDER = [
   'navigation',
+  'arrows',
   'system',
   'media',
-  'communication',
-  'files',
   'interface',
+  'communication',
+  'alerts',
+  'time',
+  'users',
+  'charts',
+  'layout',
+  'files',
   'business',
   'nature',
-  'misc',
   'editor',
   'development',
+  'security',
   'shapes',
   'travel',
-  'education'
+  'education',
+  'misc'
 ];
 
 const ALL_ICONS: IconItem[] = iconsData as IconItem[];
@@ -42,11 +57,20 @@ function getResolvedScheme(): 'light' | 'dark' {
   return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
 }
 
+export interface ActiveOtherAssetState {
+  tabId: OtherIconTabId;
+  asset: OtherIconAsset;
+  variant: string;
+  list: OtherIconAsset[];
+}
+
 interface IconExplorerContextValue {
   allIcons: IconItem[];
   categories: CategoryInfo[];
   filteredIcons: IconItem[];
   groupedIcons: { slug: string; title: string; items: IconItem[] }[];
+  activeTab: IconTabId;
+  setActiveTab: (tab: IconTabId) => void;
   query: string;
   setQuery: (q: string) => void;
   selectedCategory: string;
@@ -55,11 +79,15 @@ interface IconExplorerContextValue {
   setControls: (patch: Partial<IconControlsState>) => void;
   activeIcon: IconItem | null;
   setActiveIcon: (icon: IconItem | null) => void;
+  activeAsset: ActiveOtherAssetState | null;
+  setActiveAsset: (state: ActiveOtherAssetState | null) => void;
   scheme: 'light' | 'dark';
   toggleTheme: () => void;
   downloadingAll: boolean;
   downloadAllZip: () => Promise<void>;
   downloadSingleSvg: (icon: IconItem) => void;
+  downloadOtherSvg: (asset: OtherIconAsset, variant: string, tabId: OtherIconTabId) => void;
+  downloadOtherSetZip: (tabId: OtherIconTabId, assets: OtherIconAsset[], variant: string) => Promise<void>;
   toastMessage: string | null;
   showToast: (msg: string) => void;
 }
@@ -67,10 +95,12 @@ interface IconExplorerContextValue {
 const IconExplorerContext = createContext<IconExplorerContextValue | null>(null);
 
 export function IconExplorerProvider({ children }: { children: ReactNode }) {
+  const [activeTab, setActiveTab] = useState<IconTabId>('ui');
   const [query, setQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [controls, setControlsState] = useState<IconControlsState>(DEFAULT_CONTROLS);
   const [activeIcon, setActiveIcon] = useState<IconItem | null>(null);
+  const [activeAsset, setActiveAsset] = useState<ActiveOtherAssetState | null>(null);
   const [downloadingAll, setDownloadingAll] = useState(false);
   const [scheme, setScheme] = useState<'light' | 'dark'>(() => getResolvedScheme());
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -90,12 +120,12 @@ export function IconExplorerProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const showToast = (msg: string) => {
+  const showToast = useCallback((msg: string) => {
     setToastMessage(msg);
     window.setTimeout(() => {
       setToastMessage((curr) => (curr === msg ? null : curr));
     }, 1800);
-  };
+  }, []);
 
   const toggleTheme = () => {
     const current = getResolvedScheme();
@@ -164,6 +194,44 @@ export function IconExplorerProvider({ children }: { children: ReactNode }) {
     showToast(`Downloaded ${icon.name}.svg`);
   };
 
+  const downloadOtherSvg = (asset: OtherIconAsset, variant: string, tabId: OtherIconTabId) => {
+    const svg = getAssetVariantSvg(asset, variant);
+    if (!svg) return;
+    const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${tabId}-${asset.slug}-${variant.toLowerCase()}.svg`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    showToast(`Downloaded ${asset.label} (${variant}).svg`);
+  };
+
+  const downloadOtherSetZip = async (
+    tabId: OtherIconTabId,
+    assets: OtherIconAsset[],
+    variant: string
+  ) => {
+    const cfg = OTHER_COLLECTION_CONFIGS[tabId];
+    const zip = new JSZip();
+    for (const asset of assets) {
+      const svg = getAssetVariantSvg(asset, variant);
+      if (svg) zip.file(`${tabId}/${variant.toLowerCase()}/${asset.slug}.svg`, svg);
+    }
+    const blob = await zip.generateAsync({ type: 'blob' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `vi-${tabId}-${variant.toLowerCase()}-${assets.length}.zip`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    showToast(`Downloaded ${assets.length} ${cfg.shortLabel} (${variant})`);
+  };
+
   const downloadAllZip = async () => {
     setDownloadingAll(true);
     try {
@@ -193,6 +261,8 @@ export function IconExplorerProvider({ children }: { children: ReactNode }) {
         categories,
         filteredIcons,
         groupedIcons,
+        activeTab,
+        setActiveTab,
         query,
         setQuery,
         selectedCategory,
@@ -201,11 +271,15 @@ export function IconExplorerProvider({ children }: { children: ReactNode }) {
         setControls,
         activeIcon,
         setActiveIcon,
+        activeAsset,
+        setActiveAsset,
         scheme,
         toggleTheme,
         downloadingAll,
         downloadAllZip,
         downloadSingleSvg,
+        downloadOtherSvg,
+        downloadOtherSetZip,
         toastMessage,
         showToast
       }}

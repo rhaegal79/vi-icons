@@ -33,3 +33,47 @@ export interface CategoryInfo {
   title: string;
   count: number;
 }
+
+export type IconTabId =
+  | 'ui'
+  | 'file-types'
+  | 'social-ai'
+  | 'app-icons'
+  | 'payments'
+  | 'flags'
+  | 'cursors';
+
+export type OtherIconTabId = Exclude<IconTabId, 'ui'>;
+
+export interface OtherIconAsset {
+  id: string;
+  slug: string;
+  label: string;
+  tags: string[];
+  width: number;
+  height: number;
+  variants: Record<string, string>;
+}
+
+export interface OtherIconTabConfig {
+  id: OtherIconTabId;
+  label: string;
+  shortLabel: string;
+  description: string;
+  tokenPrefix: string;
+  variantLabel: string;
+  variants: string[];
+  defaultVariant: string;
+  count: number;
+  rawCount: number;
+  aspectRatio: 'square' | 'wide';
+  monoVariants?: string[];
+  lightTileOnDarkVariants?: string[];
+  load: () => Promise<OtherIconAsset[]>;
+}
+
+export interface LibraryTabMeta {
+  id: IconTabId;
+  label: string;
+  count: number;
+}

@@ -2,7 +2,7 @@
   "name": "vi-icons",
   "private": false,
   "version": "1.0.0",
-  "description": "450 open-source, live stroke & masked-fill SVG icons across 14 categories — Vi Icons.",
+  "description": "1,495 live-stroke & masked-fill UI icons across 21 categories, plus 1,224 file type, social, AI, app, payment, flag & cursor assets — Vi Icons.",
   "type": "module",
   "scripts": {
     "dev": "vite",

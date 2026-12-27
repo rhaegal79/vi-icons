@@ -1676,3 +1676,255 @@ dialog.icon-modal::backdrop {
 .vi-icon-layer--inactive {
   transition-duration: var(--vi-dur-exit);
 }
+
+/* --------------------------------------------------------------------------
+   6. Collection Switcher Tabs & Other Icon Sets
+   -------------------------------------------------------------------------- */
+.nav-link-btn {
+  border: none;
+  background: transparent;
+  padding: 0;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.library-tabs-wrap {
+  display: flex;
+  justify-content: center;
+  margin: 8px 0 18px;
+  scroll-margin-top: 82px;
+}
+
+.library-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  padding: 4px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.library-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.library-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 14px;
+  border: none;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  z-index: 1;
+  transition: color var(--vi-dur-exit) var(--vi-ease);
+}
+
+.library-tab:hover {
+  color: var(--text-strong);
+  transition-duration: var(--vi-dur-enter);
+}
+
+.library-tab.active {
+  color: var(--pill-active-text);
+  font-weight: 600;
+  transition-duration: var(--vi-dur-enter);
+}
+
+.library-tab-pill {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-full);
+  background: var(--pill-active-bg);
+  z-index: -1;
+}
+
+.library-tab-label,
+.library-tab-count {
+  position: relative;
+  z-index: 1;
+}
+
+.library-tab-count {
+  font-size: 11px;
+  font-weight: 600;
+  opacity: 0.65;
+  font-variant-numeric: tabular-nums;
+}
+
+.other-command-bottom {
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+
+.other-collection-desc {
+  margin: 0;
+  padding-left: 8px;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.other-zip-btn {
+  height: 32px;
+  padding: 0 12px;
+  font-size: 12px;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.other-grid-wide {
+  grid-template-columns: repeat(auto-fill, minmax(144px, 1fr));
+}
+
+.other-asset-card {
+  min-height: 118px;
+}
+
+.other-icon-stage {
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  transition: background var(--vi-dur-exit) var(--vi-ease);
+}
+
+.other-icon-stage svg {
+  display: block;
+  width: 36px;
+  height: 36px;
+}
+
+.other-icon-stage.is-file-type svg {
+  width: 40px;
+  height: 40px;
+}
+
+.other-icon-stage.is-wide {
+  width: 64px;
+  height: 42px;
+}
+
+.other-icon-stage.is-wide svg {
+  width: 56px;
+  height: 38px;
+}
+
+/* Dark-mode readability for monochrome marks & transparent dark brand logos */
+:root[data-theme='dark'] .other-icon-stage.is-mono svg,
+:root[data-theme='dark'] .other-modal-svg.is-mono svg {
+  filter: invert(1) brightness(0.96);
+}
+
+:root[data-theme='dark'] .other-icon-stage.has-light-tile {
+  background: #ffffff;
+  border-radius: 12px;
+}
+
+:root[data-theme='dark'] .other-icon-stage.has-light-tile svg {
+  width: 30px;
+  height: 30px;
+}
+
+:root[data-theme='dark'] .other-modal-svg.has-light-tile {
+  background: #ffffff;
+  border-radius: 24px;
+  padding: 16px;
+}
+
+/* Inverted stage overrides inside OtherAssetModal */
+:root[data-theme='light'] .studio-stage.inverted .other-modal-svg.is-mono svg {
+  filter: invert(1) brightness(0.96);
+}
+
+:root[data-theme='dark'] .studio-stage.inverted .other-modal-svg.is-mono svg {
+  filter: none;
+}
+
+:root[data-theme='light'] .studio-stage.inverted .other-modal-svg.has-light-tile {
+  background: #ffffff;
+  border-radius: 24px;
+  padding: 16px;
+}
+
+:root[data-theme='dark'] .studio-stage.inverted .other-modal-svg.has-light-tile {
+  background: transparent;
+  padding: 0;
+}
+
+.other-modal-frame.is-wide {
+  width: 240px;
+  height: 176px;
+}
+
+.other-modal-svg {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.other-modal-svg svg {
+  display: block;
+  width: 96px;
+  height: 96px;
+}
+
+.other-modal-svg.is-wide svg {
+  width: 144px;
+  height: 96px;
+}
+
+.tag-chip.is-selected {
+  background: var(--pill-active-bg);
+  color: var(--pill-active-text);
+  border-color: var(--pill-active-bg);
+}
+
+/* Lightweight Skeleton Grid while lazy-loading tab JSON */
+.other-loading-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  gap: 12px;
+}
+
+.other-skeleton-card {
+  min-height: 118px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  opacity: 0.55;
+  animation: other-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes other-pulse {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 0.65; }
+}
+
+@media (max-width: 720px) {
+  .library-tabs-wrap {
+    justify-content: flex-start;
+  }
+  .other-command-bottom {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .other-collection-desc {
+    white-space: normal;
+  }
+}
