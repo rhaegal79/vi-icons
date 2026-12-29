@@ -791,7 +791,7 @@ input {
   border: none;
   background: transparent;
   color: var(--text-secondary);
-  padding: 5px 11px;
+  padding: 6px 12px;
   border-radius: var(--radius-full);
   font-size: 12px;
   font-weight: 600;
@@ -828,7 +828,7 @@ input {
 
 .cat-pill {
   position: relative;
-  padding: 7px 14px;
+  padding: 6px 12px;
   border-radius: var(--radius-full);
   border: 1px solid var(--border-subtle);
   background: transparent;
@@ -1377,8 +1377,9 @@ dialog.icon-modal::backdrop {
 }
 
 .studio-btn-sm {
-  height: 34px;
-  padding: 0 14px;
+  min-height: 34px;
+  height: auto;
+  padding: 6px 12px;
   font-size: 12.5px;
 }
 
@@ -1400,7 +1401,7 @@ dialog.icon-modal::backdrop {
 
 .modal-cat-pill {
   align-self: flex-start;
-  padding: 5px 12px;
+  padding: 6px 12px;
   border-radius: var(--radius-full);
   border: 1px solid var(--border-control);
   background: var(--bg-control);
@@ -1444,7 +1445,7 @@ dialog.icon-modal::backdrop {
 }
 
 .tag-chip {
-  padding: 4px 10px;
+  padding: 4px 8px;
   border-radius: var(--radius-full);
   border: 1px solid var(--border-subtle);
   background: var(--bg-control);
@@ -2236,8 +2237,9 @@ dialog.icon-modal::backdrop {
   justify-content: flex-start;
   gap: 5px;
   width: 100%;
-  height: 34px;
-  padding: 0 14px;
+  min-height: 34px;
+  height: auto;
+  padding: 8px 16px;
   border: none;
   border-radius: 9999px;
   background: transparent;
@@ -2383,7 +2385,7 @@ dialog.icon-modal::backdrop {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding: 10px 12px;
+  padding: 8px 16px;
   border-radius: 13px;
   text-decoration: none;
   color: var(--text-strong);
@@ -2432,8 +2434,9 @@ dialog.icon-modal::backdrop {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 36px;
-  padding: 0 18px;
+  min-height: 36px;
+  height: auto;
+  padding: 8px 16px;
   border: none;
   border-radius: 9999px;
   background: var(--bg-cta-primary);
