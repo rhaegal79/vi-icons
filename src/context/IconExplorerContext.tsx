@@ -20,26 +20,26 @@ export const BOOK_URL = 'https://itsarsham.com/book';
 
 export const CATEGORY_ORDER = [
   'navigation',
-  'arrows',
   'system',
   'media',
-  'interface',
-  'communication',
+  'shapes',
+  'arrows',
   'alerts',
   'time',
-  'users',
-  'charts',
-  'layout',
-  'files',
-  'business',
+  'interface',
+  'communication',
   'nature',
   'editor',
+  'users',
+  'charts',
+  'files',
+  'business',
+  'misc',
   'development',
-  'security',
-  'shapes',
   'travel',
   'education',
-  'misc'
+  'layout',
+  'security'
 ];
 
 const ALL_ICONS: IconItem[] = iconsData as IconItem[];

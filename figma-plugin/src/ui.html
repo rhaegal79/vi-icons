@@ -345,6 +345,11 @@
       display: grid;
       grid-template-columns: 1fr;
       gap: 8px;
+      flex-shrink: 0;
+    }
+
+    #browse-count {
+      flex-shrink: 0;
     }
 
     @media (min-width: 560px) {
@@ -387,6 +392,80 @@
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+    }
+
+    .icon-tile-stage {
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .icon-tile-stage.is-wide {
+      width: 48px;
+      height: 32px;
+    }
+
+    .icon-tile-stage svg {
+      display: block;
+      width: 28px;
+      height: 28px;
+    }
+
+    .icon-tile-stage.is-wide svg {
+      width: 44px;
+      height: 30px;
+    }
+
+    .icon-tile-stage.is-mono svg {
+      filter: invert(1) brightness(0.96);
+    }
+
+    .icon-tile-stage.is-tiktok-brand path[fill="#18181B" i] {
+      fill: #ffffff;
+    }
+
+    .collection-pills {
+      display: flex;
+      flex-shrink: 0;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      overflow: visible;
+    }
+
+    .col-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+      padding: 5px 10px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: #0c0c0c;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .col-pill:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .col-pill.active {
+      background: var(--white);
+      color: var(--black);
+      border-color: var(--white);
+      font-weight: 700;
+    }
+
+    .col-pill-count {
+      font-size: 10px;
+      opacity: 0.7;
     }
 
     /* Live Sync Preview Card */
@@ -504,7 +583,7 @@
           <div class="card-row">
             <div>
               <div class="label">Catalog Source</div>
-              <div id="source-label" class="value">450 icons · Bundled</div>
+              <div id="source-label" class="value">Loading catalog...</div>
             </div>
             <div style="display:flex; gap:6px;">
               <button id="btn-pull-github" class="btn-xs" title="Fetch latest icons.json from GitHub">Pull GitHub</button>
@@ -548,7 +627,7 @@
             <div>
               <div class="label" style="margin-bottom:5px;">Category</div>
               <select id="select-category">
-                <option value="all">All Categories (450)</option>
+                <option value="all">All Categories</option>
               </select>
             </div>
             <div>
@@ -610,8 +689,9 @@
 
     <!-- TAB 2: BROWSE & INSERT -->
     <div id="tab-browse" class="content hidden">
+      <div id="collection-pills" class="collection-pills" role="tablist" aria-label="Icon collections"></div>
       <div class="browse-toolbar">
-        <input type="text" id="browse-search" placeholder="Search 450 icons (globe, eraser, back, arrow)..." />
+        <input type="text" id="browse-search" placeholder="Search icons, brands, flags, files..." />
         <div class="btn-row">
           <div class="seg" id="browse-variant">
             <button data-val="stroke" class="active">Stroke</button>
@@ -625,8 +705,9 @@
           </div>
         </div>
       </div>
-      <div id="browse-count" class="label">Showing 450 icons · Click to insert on canvas</div>
+      <div id="browse-count" class="label">Loading icons...</div>
       <div id="browse-grid" class="browse-grid"></div>
+      <button id="btn-load-more" class="btn-secondary hidden" style="flex-shrink:0; align-self:center; padding:8px 20px;">Load more</button>
     </div>
 
     <!-- Bottom-Right Resize Grip -->
@@ -641,20 +722,97 @@
     const GITHUB_JSON_URL = 'https://raw.githubusercontent.com/rhaegal79/vi-icons/main/src/data/icons.json';
     const LOCAL_JSON_URL = 'http://localhost:5173/src/data/icons.json';
 
+    const COLLECTION_META = [
+      { id: 'ui', label: 'UI Icons', tokenPrefix: 'icon', variants: ['stroke', 'fill'], defaultVariant: 'stroke', sizes: [16, 20, 24, 32], defaultSize: 24, aspect: 'square', monoVariants: [] },
+      { id: 'file-types', label: 'File Types', tokenPrefix: 'file-type', variants: ['Solid', 'Subtle', 'Mono'], defaultVariant: 'Solid', sizes: [24, 32, 48, 64], defaultSize: 48, aspect: 'square', monoVariants: ['Mono'] },
+      { id: 'social-ai', label: 'Social & AI', tokenPrefix: 'social', variants: ['Brand', 'Mono'], defaultVariant: 'Brand', sizes: [20, 24, 32, 48], defaultSize: 32, aspect: 'square', monoVariants: ['Mono'] },
+      { id: 'app-icons', label: 'App Icons', tokenPrefix: 'app', variants: ['Brand', 'Mono'], defaultVariant: 'Brand', sizes: [20, 24, 32, 48], defaultSize: 32, aspect: 'square', monoVariants: ['Mono'] },
+      { id: 'payments', label: 'Payments', tokenPrefix: 'payment', variants: ['Light', 'Brand'], defaultVariant: 'Light', sizes: [32, 48, 64, 96], defaultSize: 48, aspect: 'wide', monoVariants: [] },
+      { id: 'flags', label: 'Flags', tokenPrefix: 'flag', variants: ['Rectangle', 'Square', 'Circle'], defaultVariant: 'Rectangle', sizes: [24, 32, 48, 64], defaultSize: 48, aspect: 'wide', monoVariants: [] },
+      { id: 'cursors', label: 'Cursors', tokenPrefix: 'cursor', variants: ['Filled', 'Outlined'], defaultVariant: 'Filled', sizes: [20, 24, 32, 48], defaultSize: 24, aspect: 'square', monoVariants: ['Filled', 'Outlined'] }
+    ];
+
+    const DARK_MONO_SOCIAL_BRANDS = new Set([
+      'x', 'threads', 'tumblr', 'github', 'notion', 'vercel', 'medium', 'apple', 'openai', 'midjourney', 'grok'
+    ]);
+
     let catalog = /*__BUNDLED_ICONS__*/[];
+    const otherCollections = /*__BUNDLED_COLLECTIONS__*/{};
+
     let state = {
       variant: 'stroke',
       strokeWidth: 1.5,
       category: 'all',
       targetScope: 'icons-page',
+      browseCollection: 'ui',
       browseVariant: 'stroke',
       browseSize: 24,
+      browseLimit: 200,
       previewIdx: 0,
       previewLight: true,
       busy: false
     };
 
     const $ = (id) => document.getElementById(id);
+
+    function getColMeta(id) {
+      return COLLECTION_META.find((c) => c.id === id) || COLLECTION_META[0];
+    }
+
+    function getColCount(id) {
+      if (id === 'ui') return catalog.length;
+      return (otherCollections[id] || []).length;
+    }
+
+    function getTotalAssetCount() {
+      let total = catalog.length;
+      for (const meta of COLLECTION_META) {
+        if (meta.id !== 'ui') total += getColCount(meta.id);
+      }
+      return total;
+    }
+
+    function scopeSvgIds(svg, prefix) {
+      if (!svg || svg.indexOf('id="') === -1) return svg;
+      const safe = prefix.replace(/[^a-zA-Z0-9_-]/g, '_');
+      const ids = [];
+      const re = /\bid="([^"]+)"/g;
+      let m;
+      while ((m = re.exec(svg))) {
+        if (ids.indexOf(m[1]) === -1) ids.push(m[1]);
+      }
+      let out = svg;
+      for (const id of ids) {
+        const nextId = `${safe}_${id}`;
+        out = out.split(`id="${id}"`).join(`id="${nextId}"`);
+        out = out.split(`url(#${id})`).join(`url(#${nextId})`);
+        out = out.split(`href="#${id}"`).join(`href="#${nextId}"`);
+      }
+      return out;
+    }
+
+    function renderCollectionPills() {
+      const wrap = $('collection-pills');
+      wrap.innerHTML = COLLECTION_META.map((c) => {
+        const active = c.id === state.browseCollection;
+        return `<button type="button" class="col-pill${active ? ' active' : ''}" data-col="${c.id}"><span>${c.label}</span><span class="col-pill-count">${getColCount(c.id)}</span></button>`;
+      }).join('');
+    }
+
+    function renderBrowseControls() {
+      const meta = getColMeta(state.browseCollection);
+      const varSeg = $('browse-variant');
+      varSeg.innerHTML = meta.variants
+        .map((v) => {
+          const label = v === 'stroke' ? 'Stroke' : v === 'fill' ? 'Fill' : v;
+          return `<button data-val="${v}" class="${state.browseVariant === v ? 'active' : ''}">${label}</button>`;
+        })
+        .join('');
+      const sizeSeg = $('browse-size');
+      sizeSeg.innerHTML = meta.sizes
+        .map((s) => `<button data-val="${s}" class="${state.browseSize === s ? 'active' : ''}">${s}</button>`)
+        .join('');
+    }
 
     function post(msg) {
       parent.postMessage({ pluginMessage: msg }, '*');
@@ -735,24 +893,75 @@
 
     function renderBrowse() {
       const q = $('browse-search').value.trim().toLowerCase();
-      const filtered = catalog.filter((ic) => {
+      const grid = $('browse-grid');
+      const colId = state.browseCollection;
+      const meta = getColMeta(colId);
+
+      if (colId === 'ui') {
+        const filtered = catalog.filter((ic) => {
+          if (!q) return true;
+          return (
+            ic.name.includes(q) ||
+            (ic.label || '').toLowerCase().includes(q) ||
+            getCatLabel(ic).toLowerCase().includes(q) ||
+            (ic.tags && ic.tags.some((t) => t.toLowerCase().includes(q)))
+          );
+        });
+        const slice = filtered.slice(0, state.browseLimit);
+        const remaining = filtered.length - slice.length;
+        $('browse-count').textContent = `Showing ${slice.length} of ${filtered.length} UI icons · Click to insert on canvas`;
+        grid.innerHTML = slice
+          .map(
+            (ic) =>
+              `<button class="icon-tile" data-kind="ui" data-id="${ic.id}" title="${ic.label} (${getCatLabel(ic)})">${buildPreviewSvg(ic, state.browseVariant, state.strokeWidth)}<span>${ic.label}</span></button>`
+          )
+          .join('');
+        const loadMoreBtn = $('btn-load-more');
+        if (remaining > 0) {
+          loadMoreBtn.textContent = `Load more (${remaining} remaining)`;
+          loadMoreBtn.classList.remove('hidden');
+        } else {
+          loadMoreBtn.classList.add('hidden');
+        }
+        return;
+      }
+
+      const items = otherCollections[colId] || [];
+      const filtered = items.filter((item) => {
         if (!q) return true;
         return (
-          ic.name.includes(q) ||
-          (ic.label || '').toLowerCase().includes(q) ||
-          getCatLabel(ic).toLowerCase().includes(q) ||
-          (ic.tags && ic.tags.some((t) => t.toLowerCase().includes(q)))
+          item.slug.includes(q) ||
+          (item.label || '').toLowerCase().includes(q) ||
+          (item.tags && item.tags.some((t) => t.toLowerCase().includes(q)))
         );
       });
-      $('browse-count').textContent = `Showing ${filtered.length} icons · Click to insert on canvas`;
-      const grid = $('browse-grid');
-      const slice = filtered.slice(0, 160);
+      const slice = filtered.slice(0, state.browseLimit);
+      const remaining = filtered.length - slice.length;
+      $('browse-count').textContent = `Showing ${slice.length} of ${filtered.length} ${meta.label.toLowerCase()} · Click to insert on canvas`;
+      const isWideFlagOrPay =
+        meta.id === 'payments' || (meta.id === 'flags' && state.browseVariant === 'Rectangle');
+
       grid.innerHTML = slice
-        .map(
-          (ic) =>
-            `<button class="icon-tile" data-id="${ic.id}" title="${ic.label} (${getCatLabel(ic)})">${buildPreviewSvg(ic, state.browseVariant, state.strokeWidth)}<span>${ic.label}</span></button>`
-        )
+        .map((item) => {
+          const rawSvg = (item.variants && item.variants[state.browseVariant]) || '';
+          const scoped = scopeSvgIds(rawSvg, `p_${colId}_${item.slug}_${state.browseVariant}`);
+          const isMono =
+            meta.monoVariants.includes(state.browseVariant) ||
+            (colId === 'social-ai' &&
+              state.browseVariant === 'Brand' &&
+              DARK_MONO_SOCIAL_BRANDS.has(item.slug));
+          const isTiktok = colId === 'social-ai' && state.browseVariant === 'Brand' && item.slug === 'tiktok';
+          const cls = `icon-tile-stage${isWideFlagOrPay ? ' is-wide' : ''}${isMono ? ' is-mono' : ''}${isTiktok ? ' is-tiktok-brand' : ''}`;
+          return `<button class="icon-tile" data-kind="other" data-col="${colId}" data-id="${item.id}" title="${item.label} (${state.browseVariant})"><div class="${cls}">${scoped}</div><span>${item.label}</span></button>`;
+        })
         .join('');
+      const loadMoreBtn = $('btn-load-more');
+      if (remaining > 0) {
+        loadMoreBtn.textContent = `Load more (${remaining} remaining)`;
+        loadMoreBtn.classList.remove('hidden');
+      } else {
+        loadMoreBtn.classList.add('hidden');
+      }
     }
 
     function bindSegmented(containerId, onChange) {
@@ -810,10 +1019,63 @@
       triggerScan();
     });
 
-    $('browse-search').addEventListener('input', renderBrowse);
+    // Collection Pills
+    $('collection-pills').addEventListener('click', (e) => {
+      const btn = e.target.closest('.col-pill');
+      if (!btn) return;
+      const colId = btn.dataset.col;
+      if (!colId || colId === state.browseCollection) return;
+      const meta = getColMeta(colId);
+      state.browseCollection = colId;
+      state.browseVariant = meta.defaultVariant;
+      state.browseSize = meta.defaultSize;
+      state.browseLimit = 200;
+      renderCollectionPills();
+      renderBrowseControls();
+      renderBrowse();
+    });
+
+    $('browse-search').addEventListener('input', () => {
+      state.browseLimit = 200;
+      renderBrowse();
+    });
+    $('btn-load-more').addEventListener('click', () => {
+      state.browseLimit += 200;
+      renderBrowse();
+    });
     $('browse-grid').addEventListener('click', (e) => {
       const tile = e.target.closest('.icon-tile');
       if (!tile) return;
+      if (tile.dataset.kind === 'other') {
+        const colId = tile.dataset.col;
+        const meta = getColMeta(colId);
+        const items = otherCollections[colId] || [];
+        const asset = items.find((x) => x.id === tile.dataset.id);
+        if (!asset) return;
+        const svg = asset.variants && asset.variants[state.browseVariant];
+        if (!svg) return;
+        const isMono =
+          meta.monoVariants.includes(state.browseVariant) ||
+          (colId === 'social-ai' &&
+            state.browseVariant === 'Brand' &&
+            DARK_MONO_SOCIAL_BRANDS.has(asset.slug));
+        post({
+          type: 'INSERT_OTHER_ASSET',
+          collectionId: colId,
+          tokenPrefix: meta.tokenPrefix,
+          slug: asset.slug,
+          label: asset.label,
+          variant: state.browseVariant,
+          svg,
+          width: asset.width || 32,
+          height: asset.height || 32,
+          targetSize: state.browseSize,
+          isMono,
+          bindTokens: $('chk-bind-tokens').checked,
+          asComponent: true
+        });
+        return;
+      }
       const icon = catalog.find((x) => x.id === tile.dataset.id);
       if (!icon) return;
       post({
@@ -937,8 +1199,10 @@
     };
 
     // Init
-    $('source-label').textContent = `${catalog.length} icons · Bundled`;
+    $('source-label').textContent = `${catalog.length.toLocaleString()} UI + ${(getTotalAssetCount() - catalog.length).toLocaleString()} assets · Bundled`;
     populateCategories();
+    renderCollectionPills();
+    renderBrowseControls();
     renderSyncPreview();
     triggerScan();
   </script>

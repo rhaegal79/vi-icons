@@ -42,6 +42,22 @@ interface InsertRequest {
   asComponent: boolean;
 }
 
+interface InsertOtherAssetRequest {
+  type: 'INSERT_OTHER_ASSET';
+  collectionId: string;
+  tokenPrefix: string;
+  slug: string;
+  label: string;
+  variant: string;
+  svg: string;
+  width: number;
+  height: number;
+  targetSize: number;
+  isMono: boolean;
+  bindTokens: boolean;
+  asComponent: boolean;
+}
+
 interface ScanRequest {
   type: 'SCAN_DOCUMENT';
   catalogNames: string[];
@@ -51,6 +67,7 @@ interface ScanRequest {
 type PluginMessage =
   | SyncRequest
   | InsertRequest
+  | InsertOtherAssetRequest
   | ScanRequest
   | { type: 'RESIZE'; width: number; height: number };
 
@@ -797,6 +814,85 @@ async function handleInsert(msg: InsertRequest): Promise<void> {
   figma.notify(`Inserted ${msg.icon.label || msg.icon.name} (${msg.variant}, ${msg.size}px)`);
 }
 
+function isMonoInk(c: RGB): boolean {
+  return (
+    Math.abs(c.r - 0x18 / 255) < 0.05 &&
+    Math.abs(c.g - 0x18 / 255) < 0.05 &&
+    Math.abs(c.b - 0x1b / 255) < 0.05
+  );
+}
+
+function bindMonoPaints(root: SceneNode, fgVar: Variable): void {
+  if (!('findAllWithCriteria' in root)) return;
+  const targets = root.findAllWithCriteria({
+    types: ['VECTOR', 'ELLIPSE', 'RECTANGLE', 'POLYGON', 'BOOLEAN_OPERATION', 'STAR', 'LINE']
+  });
+  for (const n of targets) {
+    if ('fills' in n && Array.isArray(n.fills)) {
+      let changed = false;
+      const nextFills = n.fills.map((p) => {
+        if (p.type === 'SOLID' && isMonoInk(p.color)) {
+          changed = true;
+          return figma.variables.setBoundVariableForPaint(p, 'color', fgVar);
+        }
+        return p;
+      });
+      if (changed) n.fills = nextFills;
+    }
+    if ('strokes' in n && Array.isArray(n.strokes)) {
+      let changed = false;
+      const nextStrokes = n.strokes.map((p) => {
+        if (p.type === 'SOLID' && isMonoInk(p.color)) {
+          changed = true;
+          return figma.variables.setBoundVariableForPaint(p, 'color', fgVar);
+        }
+        return p;
+      });
+      if (changed) n.strokes = nextStrokes;
+    }
+  }
+}
+
+async function handleInsertOtherAsset(msg: InsertOtherAssetRequest): Promise<void> {
+  const tokens = await discoverDesignTokens();
+  const baseW = msg.width || 32;
+  const baseH = msg.height || 32;
+  const scale = msg.targetSize / Math.max(baseW, baseH);
+  const outW = Math.max(12, Math.round(baseW * scale));
+  const outH = Math.max(12, Math.round(baseH * scale));
+
+  const container = msg.asComponent ? figma.createComponent() : figma.createFrame();
+  container.name = `${msg.tokenPrefix}/${msg.slug}/${msg.variant.toLowerCase()}`;
+  container.fills = [];
+  container.clipsContent = false;
+  container.resizeWithoutConstraints(outW, outH);
+
+  const svgFrame = figma.createNodeFromSvg(msg.svg);
+  svgFrame.name = 'Vector';
+  svgFrame.fills = [];
+  svgFrame.clipsContent = false;
+  const fitScale = Math.min(outW / (svgFrame.width || baseW), outH / (svgFrame.height || baseH));
+  svgFrame.rescale(fitScale);
+  svgFrame.x = (outW - svgFrame.width) / 2;
+  svgFrame.y = (outH - svgFrame.height) / 2;
+  container.appendChild(svgFrame);
+
+  if (msg.isMono && msg.bindTokens && tokens.fgPrimary) {
+    bindMonoPaints(svgFrame, tokens.fgPrimary);
+  }
+
+  if (container.type === 'COMPONENT') {
+    container.description = `${msg.label} (${msg.collectionId} · ${msg.variant})`;
+  }
+
+  const center = figma.viewport.center;
+  container.x = Math.round(center.x - outW / 2);
+  container.y = Math.round(center.y - outH / 2);
+  figma.currentPage.appendChild(container);
+  figma.currentPage.selection = [container];
+  figma.notify(`Inserted ${msg.label} (${msg.variant}, ${outW}×${outH}px)`);
+}
+
 figma.ui.onmessage = async (msg: PluginMessage) => {
   try {
     if (msg.type === 'SCAN_DOCUMENT') {
@@ -809,6 +905,8 @@ figma.ui.onmessage = async (msg: PluginMessage) => {
       await handleSyncOrBuild(msg);
     } else if (msg.type === 'INSERT_ICON') {
       await handleInsert(msg);
+    } else if (msg.type === 'INSERT_OTHER_ASSET') {
+      await handleInsertOtherAsset(msg);
     } else if (msg.type === 'RESIZE') {
       const w = Math.max(340, Math.min(960, Math.round(msg.width)));
       const h = Math.max(460, Math.min(920, Math.round(msg.height)));

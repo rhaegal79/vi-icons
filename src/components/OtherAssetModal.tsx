@@ -1,15 +1,19 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
+  DARK_MONO_SOCIAL_BRANDS,
   getAssetVariantSvg,
   OTHER_COLLECTION_CONFIGS,
   scopeSvgIds
 } from '../data/collections';
 import { useIconExplorer } from '../context/IconExplorerContext';
 import { DraggableSegmented } from './DraggableSegmented';
-import { createViLayerVariants } from '../lib/motion';
+import { VI_DURATION_ENTER, VI_DURATION_EXIT, VI_EASE, createViLayerVariants } from '../lib/motion';
 
 type AssetCodeTab = 'svg' | 'react';
+
+const STAGE_MORPH_ENTER = { duration: VI_DURATION_ENTER, ease: VI_EASE };
+const STAGE_MORPH_EXIT = { duration: VI_DURATION_EXIT, ease: VI_EASE };
 
 const CODE_OPTIONS: { value: AssetCodeTab; label: string }[] = [
   { value: 'svg', label: 'SVG' },
@@ -122,6 +126,20 @@ export function OtherAssetModal() {
   };
 
   const isMonoVariant = Boolean(cfg?.monoVariants?.includes(currentVariant));
+  const isMonoStage =
+    isMonoVariant ||
+    Boolean(
+      activeAsset &&
+        activeAsset.tabId === 'social-ai' &&
+        currentVariant === 'Brand' &&
+        DARK_MONO_SOCIAL_BRANDS.has(activeAsset.asset.slug)
+    );
+  const isTiktokBrand = Boolean(
+    activeAsset &&
+      activeAsset.tabId === 'social-ai' &&
+      currentVariant === 'Brand' &&
+      activeAsset.asset.slug === 'tiktok'
+  );
   const useLightTileOnDark = Boolean(cfg?.lightTileOnDarkVariants?.includes(currentVariant));
 
   return (
@@ -263,12 +281,20 @@ export function OtherAssetModal() {
                   <div className="studio-stage-canvas">
                     <div className="studio-blueprint">
                       <div className={`blueprint-frame other-modal-frame${cfg.aspectRatio === 'wide' ? ' is-wide' : ''}`}>
-                        <div
-                          className={`other-modal-svg${isMonoVariant ? ' is-mono' : ''}${
-                            useLightTileOnDark ? ' has-light-tile' : ''
-                          }${cfg.aspectRatio === 'wide' ? ' is-wide' : ''}`}
-                          dangerouslySetInnerHTML={{ __html: scopedStageSvg }}
-                        />
+                        <AnimatePresence mode="wait" initial={false}>
+                          <motion.div
+                            key={`${activeAsset.asset.id}-${currentVariant}`}
+                            className={`other-modal-svg${isMonoStage ? ' is-mono' : ''}${
+                              isTiktokBrand ? ' is-tiktok-brand' : ''
+                            }${useLightTileOnDark ? ' has-light-tile' : ''}${
+                              cfg.aspectRatio === 'wide' ? ' is-wide' : ''
+                            }`}
+                            initial={{ opacity: 0, scale: 0.9, filter: 'blur(3px)' }}
+                            animate={{ opacity: 1, scale: 1, filter: 'blur(0px)', transition: STAGE_MORPH_ENTER }}
+                            exit={{ opacity: 0, scale: 0.94, filter: 'blur(2px)', transition: STAGE_MORPH_EXIT }}
+                            dangerouslySetInnerHTML={{ __html: scopedStageSvg }}
+                          />
+                        </AnimatePresence>
                       </div>
                       <div className="blueprint-meta">
                         <span>{activeAsset.asset.width}×{activeAsset.asset.height} viewBox</span>
@@ -339,7 +365,17 @@ export function OtherAssetModal() {
                       </div>
                     </div>
                     <pre className="studio-code-box">
-                      <code>{codeSnippet}</code>
+                      <AnimatePresence mode="wait" initial={false}>
+                        <motion.code
+                          key={`${codeTab}-${currentVariant}`}
+                          style={{ display: 'block' }}
+                          initial={{ opacity: 0, y: 4 }}
+                          animate={{ opacity: 1, y: 0, transition: STAGE_MORPH_ENTER }}
+                          exit={{ opacity: 0, y: -3, transition: STAGE_MORPH_EXIT }}
+                        >
+                          {codeSnippet}
+                        </motion.code>
+                      </AnimatePresence>
                     </pre>
                   </div>
                 </footer>

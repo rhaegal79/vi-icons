@@ -308,7 +308,17 @@ export function IconPreviewModal() {
                               <line x1="16" y1="16" x2="176" y2="176" stroke="currentColor" opacity="0.10" />
                               <line x1="176" y1="16" x2="16" y2="176" stroke="currentColor" opacity="0.10" />
                             </svg>
-                            <MorphableIcon icon={activeIcon} controls={controls} displaySize={112} />
+                            <AnimatePresence mode="wait" initial={false}>
+                              <motion.div
+                                key={activeIcon.id}
+                                style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                                initial={{ opacity: 0, scale: 0.9 }}
+                                animate={{ opacity: 1, scale: 1, transition: STAGE_VIEW_ENTER }}
+                                exit={{ opacity: 0, scale: 0.94, transition: STAGE_VIEW_EXIT }}
+                              >
+                                <MorphableIcon icon={activeIcon} controls={controls} displaySize={112} />
+                              </motion.div>
+                            </AnimatePresence>
                           </div>
                           <div className="blueprint-meta">
                             <span>24×24 viewBox</span>
@@ -431,7 +441,17 @@ export function IconPreviewModal() {
                       </div>
                     </div>
                     <pre className="studio-code-box">
-                      <code>{codeSnippet}</code>
+                      <AnimatePresence mode="wait" initial={false}>
+                        <motion.code
+                          key={`${codeTab}-${activeIcon.id}-${controls.styleMode}-${controls.strokeWidth}-${controls.size}`}
+                          style={{ display: 'block' }}
+                          initial={{ opacity: 0, y: 4 }}
+                          animate={{ opacity: 1, y: 0, transition: STAGE_VIEW_ENTER }}
+                          exit={{ opacity: 0, y: -3, transition: STAGE_VIEW_EXIT }}
+                        >
+                          {codeSnippet}
+                        </motion.code>
+                      </AnimatePresence>
                     </pre>
                   </div>
                 </footer>

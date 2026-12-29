@@ -1,53 +1,49 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { memo, useEffect, useMemo, useState } from 'react';
 import {
+  DARK_MONO_SOCIAL_BRANDS,
   getAssetVariantSvg,
+  getCachedCollection,
+  getOtherAssetCategory,
+  getScopedAssetSvg,
+  OTHER_COLLECTION_CATEGORIES,
   OTHER_COLLECTION_CONFIGS,
-  scopeSvgIds
+  preloadCollection
 } from '../data/collections';
 import { useIconExplorer } from '../context/IconExplorerContext';
-import { DraggableSegmented } from './DraggableSegmented';
-import {
-  VI_DURATION_ENTER,
-  VI_DURATION_EXIT,
-  VI_EASE,
-  VI_ENTER,
-  createViLayerVariants
-} from '../lib/motion';
 import type { OtherIconAsset, OtherIconTabId } from '../types/icon';
 
-const GRID_CONTAINER_VARIANTS = createViLayerVariants('container', { y: 8 });
-const GRID_CONTENT_VARIANTS = createViLayerVariants('content', { y: 6 });
-
-interface OtherIconsViewProps {
-  tabId: OtherIconTabId;
-}
-
-export function OtherIconsView({ tabId }: OtherIconsViewProps) {
-  const cfg = OTHER_COLLECTION_CONFIGS[tabId];
-  const { setActiveAsset, downloadOtherSetZip, showToast } = useIconExplorer();
-
-  const [assets, setAssets] = useState<OtherIconAsset[] | null>(null);
-  const [loading, setLoading] = useState(true);
+export function useOtherCollection(tabId: OtherIconTabId | null) {
+  const [assets, setAssets] = useState<OtherIconAsset[] | null>(() =>
+    tabId ? getCachedCollection(tabId) : null
+  );
+  const [loading, setLoading] = useState<boolean>(() =>
+    tabId ? !getCachedCollection(tabId) : false
+  );
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [variant, setVariant] = useState<string>(cfg.defaultVariant);
-  const [localQuery, setLocalQuery] = useState('');
-  const [copiedId, setCopiedId] = useState<string | null>(null);
-  const [bundling, setBundling] = useState(false);
-  const searchRef = useRef<HTMLInputElement>(null);
 
-  // Reset per-tab state & lazy-load JSON chunk on tab change
   useEffect(() => {
+    if (!tabId) {
+      setAssets(null);
+      setLoading(false);
+      setLoadError(null);
+      return;
+    }
+
+    const cached = getCachedCollection(tabId);
+    if (cached) {
+      setAssets(cached);
+      setLoading(false);
+      setLoadError(null);
+      return;
+    }
+
     let alive = true;
-    const nextCfg = OTHER_COLLECTION_CONFIGS[tabId];
-    setVariant(nextCfg.defaultVariant);
-    setLocalQuery('');
-    setCopiedId(null);
+    const cfg = OTHER_COLLECTION_CONFIGS[tabId];
+    setAssets(null);
     setLoading(true);
     setLoadError(null);
 
-    nextCfg
-      .load()
+    preloadCollection(tabId)
       .then((data) => {
         if (!alive) return;
         setAssets(data);
@@ -55,7 +51,7 @@ export function OtherIconsView({ tabId }: OtherIconsViewProps) {
       })
       .catch(() => {
         if (!alive) return;
-        setLoadError(`Could not load ${nextCfg.label}.`);
+        setLoadError(`Could not load ${cfg.label}.`);
         setLoading(false);
       });
 
@@ -64,35 +60,55 @@ export function OtherIconsView({ tabId }: OtherIconsViewProps) {
     };
   }, [tabId]);
 
+  return { assets, loading, loadError };
+}
+
+interface OtherIconsViewProps {
+  tabId: OtherIconTabId;
+  variant: string;
+  selectedCategory: string;
+  filtered: OtherIconAsset[];
+  loading: boolean;
+  loadError: string | null;
+  localQuery: string;
+  onResetAll: () => void;
+}
+
+export const OtherIconsView = memo(function OtherIconsView({
+  tabId,
+  variant,
+  selectedCategory,
+  filtered,
+  loading,
+  loadError,
+  localQuery,
+  onResetAll
+}: OtherIconsViewProps) {
+  const cfg = OTHER_COLLECTION_CONFIGS[tabId];
+  const { setActiveAsset, showToast } = useIconExplorer();
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+
   useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === '/' && document.activeElement !== searchRef.current) {
-        const anyOpenDialog = document.querySelector('dialog[open]');
-        if (!anyOpenDialog) {
-          e.preventDefault();
-          searchRef.current?.focus();
-        }
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
+    setCopiedId(null);
+  }, [tabId, variant]);
 
-  const variantOptions = useMemo(
-    () => cfg.variants.map((v) => ({ value: v, label: v })),
-    [cfg.variants]
-  );
+  const visibleItems = useMemo(() => {
+    if (selectedCategory === 'all') return filtered;
+    return filtered.filter((asset) => getOtherAssetCategory(tabId, asset).slug === selectedCategory);
+  }, [filtered, selectedCategory, tabId]);
 
-  const filtered = useMemo(() => {
-    if (!assets) return [];
-    const q = localQuery.trim().toLowerCase();
-    if (!q) return assets;
-    return assets.filter((item) => {
-      if (item.label.toLowerCase().includes(q)) return true;
-      if (item.slug.toLowerCase().includes(q)) return true;
-      return item.tags.some((t) => t.toLowerCase().includes(q));
-    });
-  }, [assets, localQuery]);
+  const groups = useMemo(() => {
+    const order = OTHER_COLLECTION_CATEGORIES[tabId];
+    const map = new Map<string, { title: string; items: OtherIconAsset[] }>();
+    for (const asset of visibleItems) {
+      const cat = getOtherAssetCategory(tabId, asset);
+      if (!map.has(cat.slug)) map.set(cat.slug, { title: cat.title, items: [] });
+      map.get(cat.slug)!.items.push(asset);
+    }
+    return order
+      .filter((def) => map.has(def.slug))
+      .map((def) => ({ slug: def.slug, ...map.get(def.slug)! }));
+  }, [visibleItems, tabId]);
 
   const isMonoVariant = Boolean(cfg.monoVariants?.includes(variant));
   const useLightTileOnDark = Boolean(cfg.lightTileOnDarkVariants?.includes(variant));
@@ -109,269 +125,144 @@ export function OtherIconsView({ tabId }: OtherIconsViewProps) {
     }, 1400);
   };
 
-  const handleDownloadSet = async () => {
-    if (!assets || assets.length === 0) return;
-    setBundling(true);
-    try {
-      await downloadOtherSetZip(tabId, assets, variant);
-    } finally {
-      setBundling(false);
-    }
-  };
+  if (loading) {
+    return (
+      <div className="other-view">
+        <div className="other-loading-grid" aria-label={`Loading ${cfg.label}`}>
+          {Array.from({ length: 18 }).map((_, idx) => (
+            <div key={idx} className="other-skeleton-card" aria-hidden="true" />
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <div className="other-view">
+        <div className="empty-state">
+          <p>{loadError}</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (groups.length === 0) {
+    return (
+      <div className="other-view">
+        <div className="empty-state">
+          <p>
+            No {cfg.label.toLowerCase()} matched{' '}
+            {localQuery ? <strong>“{localQuery}”</strong> : 'the selected filter'}.
+          </p>
+          <button type="button" className="btn btn-secondary" onClick={onResetAll}>
+            Reset filters
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className="other-view">
-      {/* Sticky Command Dock tailored for this asset collection */}
-      <section className="command-dock-wrap other-dock-wrap" aria-label={`Search and filter ${cfg.label}`}>
-        <div className="command-dock">
-          <div className="command-top">
-            <div className="command-search">
-              <svg
-                className="command-search-icon"
-                width="17"
-                height="17"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <circle cx="11" cy="11" r="8" />
-                <path d="m21 21-4.35-4.35" />
-              </svg>
-              <input
-                ref={searchRef}
-                type="search"
-                className="command-input"
-                placeholder={`Search ${cfg.count} ${cfg.label.toLowerCase()}...`}
-                value={localQuery}
-                onChange={(e) => setLocalQuery(e.target.value)}
-                aria-label={`Search ${cfg.label}`}
-              />
-              {localQuery ? (
-                <button
-                  type="button"
-                  className="command-clear"
-                  onClick={() => setLocalQuery('')}
-                  aria-label="Clear search"
-                >
-                  Clear
-                </button>
-              ) : (
-                <span className="command-shortcut" aria-hidden="true">/</span>
-              )}
-            </div>
-
-            <div className="command-divider" aria-hidden="true" />
-
-            <div className="command-morphs">
-              <DraggableSegmented
-                ariaLabel={`${cfg.label} ${cfg.variantLabel.toLowerCase()}`}
-                options={variantOptions}
-                value={variant}
-                onChange={setVariant}
-              />
-              <button
-                type="button"
-                className="btn btn-secondary studio-btn-sm other-zip-btn"
-                onClick={handleDownloadSet}
-                disabled={bundling || loading || !assets}
-              >
-                <span>{bundling ? 'Bundling…' : `Download ${variant} .zip`}</span>
-                <svg
-                  width="13"
-                  height="13"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.9"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" />
-                </svg>
-              </button>
-            </div>
+    <div key={`${variant}-${selectedCategory}`} className="other-view other-grid-morph">
+      {groups.map((group, groupIdx) => (
+        <section
+          key={group.slug}
+          id={`other-section-${tabId}-${group.slug}`}
+          className={`cat-section${groupIdx >= 2 ? ' cat-section--deferred' : ''}`}
+          aria-labelledby={`other-head-${tabId}-${group.slug}`}
+        >
+          <div className="cat-section-head">
+            <h2 className="cat-title" id={`other-head-${tabId}-${group.slug}`}>
+              {group.title}
+            </h2>
+            <span className="cat-count">{group.items.length}</span>
           </div>
 
-          <div className="command-bottom other-command-bottom">
-            <p className="other-collection-desc">{cfg.description}</p>
-            <span className="command-count">
-              {loading ? 'Loading…' : `${filtered.length} results`}
-            </span>
-          </div>
-        </div>
-      </section>
+          <div className={`icon-grid${cfg.aspectRatio === 'wide' ? ' other-grid-wide' : ''}`}>
+            {group.items.map((asset) => {
+              const isCopied = copiedId === asset.id;
+              const scopedSvg = getScopedAssetSvg(tabId, asset, variant);
+              const isMonoStage =
+                isMonoVariant ||
+                (tabId === 'social-ai' &&
+                  variant === 'Brand' &&
+                  DARK_MONO_SOCIAL_BRANDS.has(asset.slug));
+              const isTiktokBrand =
+                tabId === 'social-ai' && variant === 'Brand' && asset.slug === 'tiktok';
 
-      {/* Grid Content */}
-      <AnimatePresence mode="wait">
-        {loading ? (
-          <motion.div
-            key={`loading-${tabId}`}
-            className="other-loading-grid"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1, transition: VI_ENTER }}
-            exit={{ opacity: 0, transition: { duration: VI_DURATION_EXIT, ease: VI_EASE } }}
-            aria-label={`Loading ${cfg.label}`}
-          >
-            {Array.from({ length: 18 }).map((_, idx) => (
-              <div key={idx} className="other-skeleton-card" aria-hidden="true" />
-            ))}
-          </motion.div>
-        ) : loadError ? (
-          <motion.div
-            key="error"
-            className="empty-state"
-            variants={GRID_CONTAINER_VARIANTS}
-            initial="hidden"
-            animate="visible"
-            exit="exit"
-          >
-            <p>{loadError}</p>
-          </motion.div>
-        ) : filtered.length === 0 ? (
-          <motion.div
-            key="empty"
-            className="empty-state"
-            variants={GRID_CONTAINER_VARIANTS}
-            initial="hidden"
-            animate="visible"
-            exit="exit"
-          >
-            <p>
-              No {cfg.label.toLowerCase()} matched <strong>“{localQuery}”</strong>.
-            </p>
-            <button
-              type="button"
-              className="btn btn-secondary"
-              onClick={() => setLocalQuery('')}
-            >
-              Reset search
-            </button>
-          </motion.div>
-        ) : (
-          <motion.section
-            key={`grid-${tabId}`}
-            className="cat-section"
-            aria-labelledby={`other-head-${tabId}`}
-            variants={GRID_CONTAINER_VARIANTS}
-            initial="hidden"
-            animate="visible"
-            exit="exit"
-            transition={VI_ENTER}
-          >
-            <div className="cat-section-head">
-              <h2 className="cat-title" id={`other-head-${tabId}`}>
-                {cfg.label}
-              </h2>
-              <span className="cat-count">
-                {filtered.length} assets · {cfg.rawCount} variants
-              </span>
-            </div>
-
-            <motion.div
-              className={`icon-grid${cfg.aspectRatio === 'wide' ? ' other-grid-wide' : ''}`}
-              variants={GRID_CONTENT_VARIANTS}
-              initial="hidden"
-              animate="visible"
-              exit="exit"
-            >
-              {filtered.map((asset) => {
-                const isCopied = copiedId === asset.id;
-                const scopedSvg = scopeSvgIds(
-                  getAssetVariantSvg(asset, variant),
-                  `g_${tabId}_${asset.slug}_${variant}`
-                );
-
-                return (
-                  <div
-                    key={asset.id}
-                    role="button"
-                    tabIndex={0}
-                    className={`icon-card other-asset-card${cfg.aspectRatio === 'wide' ? ' is-wide' : ''}`}
-                    onClick={() =>
+              return (
+                <div
+                  key={asset.id}
+                  role="button"
+                  tabIndex={0}
+                  className={`icon-card other-asset-card${cfg.aspectRatio === 'wide' ? ' is-wide' : ''}`}
+                  onClick={() =>
+                    setActiveAsset({
+                      tabId,
+                      asset,
+                      variant,
+                      list: visibleItems
+                    })
+                  }
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
                       setActiveAsset({
                         tabId,
                         asset,
                         variant,
-                        list: filtered
-                      })
+                        list: visibleItems
+                      });
                     }
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        setActiveAsset({
-                          tabId,
-                          asset,
-                          variant,
-                          list: filtered
-                        });
-                      }
-                    }}
+                  }}
+                >
+                  <button
+                    type="button"
+                    className={`card-copy-btn${isCopied ? ' copied' : ''}`}
+                    onClick={(e) => handleQuickCopy(e, asset)}
+                    aria-label={`Copy ${asset.label} (${variant}) SVG`}
+                    title="Copy SVG"
                   >
-                    <button
-                      type="button"
-                      className={`card-copy-btn${isCopied ? ' copied' : ''}`}
-                      onClick={(e) => handleQuickCopy(e, asset)}
-                      aria-label={`Copy ${asset.label} (${variant}) SVG`}
-                      title="Copy SVG"
+                    <svg
+                      width="13"
+                      height="13"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
                     >
-                      <AnimatePresence mode="wait" initial={false}>
-                        <motion.svg
-                          key={isCopied ? 'check' : 'copy'}
-                          width="13"
-                          height="13"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          initial={{ scale: 0.6, opacity: 0 }}
-                          animate={{
-                            scale: 1,
-                            opacity: 1,
-                            transition: { duration: VI_DURATION_ENTER, ease: VI_EASE }
-                          }}
-                          exit={{
-                            scale: 0.6,
-                            opacity: 0,
-                            transition: { duration: VI_DURATION_EXIT, ease: VI_EASE }
-                          }}
-                        >
-                          {isCopied ? (
-                            <path d="M20 6 9 17l-5-5" />
-                          ) : (
-                            <>
-                              <rect x="9" y="9" width="13" height="13" rx="2" />
-                              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-                            </>
-                          )}
-                        </motion.svg>
-                      </AnimatePresence>
-                    </button>
+                      {isCopied ? (
+                        <path d="M20 6 9 17l-5-5" />
+                      ) : (
+                        <>
+                          <rect x="9" y="9" width="13" height="13" rx="2" />
+                          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                        </>
+                      )}
+                    </svg>
+                  </button>
 
-                    <div
-                      className={`other-icon-stage${isMonoVariant ? ' is-mono' : ''}${
-                        useLightTileOnDark ? ' has-light-tile' : ''
-                      }${cfg.aspectRatio === 'wide' ? ' is-wide' : ''}${
-                        tabId === 'file-types' ? ' is-file-type' : ''
-                      }`}
-                      dangerouslySetInnerHTML={{ __html: scopedSvg }}
-                    />
-                    <span className="icon-card-label" title={asset.label}>
-                      {asset.label}
-                    </span>
-                  </div>
-                );
-              })}
-            </motion.div>
-          </motion.section>
-        )}
-      </AnimatePresence>
+                  <div
+                    className={`other-icon-stage${isMonoStage ? ' is-mono' : ''}${
+                      isTiktokBrand ? ' is-tiktok-brand' : ''
+                    }${useLightTileOnDark ? ' has-light-tile' : ''}${
+                      cfg.aspectRatio === 'wide' ? ' is-wide' : ''
+                    }${tabId === 'file-types' ? ' is-file-type' : ''}`}
+                    dangerouslySetInnerHTML={{ __html: scopedSvg }}
+                  />
+                  <span className="icon-card-label" title={asset.label}>
+                    {asset.label}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      ))}
     </div>
   );
-}
+});

@@ -15,8 +15,9 @@
       "https://cdn.fontshare.com"
     ],
     "devAllowedDomains": [
-      "http://localhost:5173"
+      "http://localhost:5173",
+      "http://localhost:5174"
     ],
-    "reasoning": "Fetches the latest Vi Icons icons.json catalog from GitHub/localhost and loads the Satoshi typeface for the plugin UI."
+    "reasoning": "Fetches the latest Vi Icons catalog (1,495 UI icons + 1,224 brand, file, flag, payment, and cursor assets) from GitHub/localhost and loads the Satoshi typeface for the plugin UI."
   }
 }
